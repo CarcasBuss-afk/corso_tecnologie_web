@@ -386,7 +386,7 @@ export async function tutor(body: Record<string, unknown>, utente: Utente) {
 
   // Com'è adesso il suo codice: solo il correttore, niente giudice (il tutor deve vedere i fatti).
   const sorgente: Sorgente = { ...c.pagina, js: codice };
-  const valutazione = codice.trim() ? valuta(fase.prove, eseguiProveServer(sorgente, fase.prove)) : null;
+  const valutazione = codice.trim() ? valuta(fase.prove, eseguiProveServer(sorgente, fase.prove), codice) : null;
   // Il registro cresce a ogni consegna con le prove passate: l'ultima voce dice com'è finita.
   const ultimo = (t.giudice ?? []).filter((g) => g.fase === t.fasi).at(-1);
 

@@ -5,6 +5,7 @@
  * sceglie la correzione: il messaggio lo dice, altrimenti l'allievo li scrive nel codice.
  * Modulo puro: lo usano il browser e il server. */
 import { traduciErroreJs } from './erroriJs';
+import { indizioColore, indizioSintassi } from './indizi';
 import { messaggioControllo, messaggioErrore } from './messaggi';
 import { eControllo, type Controllo, type EsitoControllo, type EsitoProva, type Prova, type Valutazione } from './tipi';
 
@@ -20,14 +21,23 @@ export function hintControllo(c: EsitoControllo): string {
 const controlliDi = (prova: Prova): Controllo[] => prova.passi.filter(eControllo);
 
 /** L'hint di una prova fallita: prima gli errori della pagina, poi il primo controllo che non passa. */
-export function hintProva(p: EsitoProva, prova: Prova): string | null {
+export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | null {
   if (p.tempoScaduto) return 'La pagina non risponde più: c\'è un ciclo che non finisce mai.';
-  if (p.errori.length > 0) return messaggioErrore(p.errori[0], p);
+  if (p.errori.length > 0) {
+    // Con il codice dell'allievo si dà l'indizio che la pagina da sola non dà (indizi.ts).
+    const indizio = js ? indizioSintassi(js, p.errori[0]) : null;
+    if (indizio) return `${indizio} (${p.errori[0].replace(/^Uncaught\s+/i, '').trim()})`;
+    return messaggioErrore(p.errori[0], p);
+  }
   const controlli = controlliDi(prova);
   const i = p.controlli.findIndex((c) => !c.ok);
   if (i === -1) return null;
   const c = controlli[i];
-  return c ? messaggioControllo(c, p.controlli[i]) : hintControllo(p.controlli[i]);
+  if (!c) return hintControllo(p.controlli[i]);
+  const messaggio = messaggioControllo(c, p.controlli[i]);
+  const collegato = p.controlli[i].dopoClic?.collegato !== false;
+  const colore = js && collegato && !p.controlli[i].mancante && c.controlla === 'stile' && /color/i.test(c.proprieta) ? indizioColore(js) : null;
+  return colore ? `${messaggio} ${colore}` : messaggio;
 }
 
 /**
@@ -61,9 +71,9 @@ function fraseValori(esito: EsitoProva, prova: Prova): string {
 
 /**
  * Il verdetto. Gli esiti arrivano nell'ordine delle prove; se mancano (l'esecutore si è
- * fermato prima) la fase non è promossa.
+ * fermato prima) la fase non è promossa. Il codice dell'allievo, se c'è, serve solo agli indizi.
  */
-export function valuta(prove: Prova[], esiti: EsitoProva[]): Valutazione {
+export function valuta(prove: Prova[], esiti: EsitoProva[], js?: string): Valutazione {
   const completi = esiti.length === prove.length && esiti.every((e) => e.ok);
   if (completi) return { promosso: true, hint: null, prove: esiti };
 
@@ -72,7 +82,7 @@ export function valuta(prove: Prova[], esiti: EsitoProva[]): Valutazione {
     return { promosso: false, hint: 'La verifica non è arrivata in fondo: riprova fra un momento.', prove: esiti };
   }
   const esito = esiti[indice];
-  const hint = hintProva(esito, prove[indice]) ?? 'Qualcosa non torna: rileggi la consegna.';
+  const hint = hintProva(esito, prove[indice], js) ?? 'Qualcosa non torna: rileggi la consegna.';
   if (indice === 0) return { promosso: false, hint, prove: esiti };
 
   // Prova nascosta: la mostrata passa, questa no. Si dicono i valori, perché è il punto.

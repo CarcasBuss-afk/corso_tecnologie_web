@@ -115,6 +115,8 @@ export interface Clic {
   collegato: boolean;
   /** Gli eventi che l'elemento ascolta davvero: «clik» dice più di «niente». */
   eventi: string[];
+  /** C'è un addEventListener sul clic, ma al posto della funzione è arrivato altro: `saluta()` con le tonde, di solito. */
+  senzaFunzione?: boolean;
 }
 
 export interface EsitoProva {

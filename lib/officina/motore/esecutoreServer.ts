@@ -73,7 +73,11 @@ export function eseguiProvaServer(sorgente: Sorgente, prova: Prova, timeoutMs = 
 }
 
 function aggiungiErrore(ctx: vm.Context, e: unknown): void {
-  const messaggio = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+  const err = e as { name?: string; message?: string; stack?: string } | null;
+  let messaggio = err && err.name && err.message !== undefined ? `${err.name}: ${err.message}` : String(e);
+  // Un errore di scrittura ferma tutto prima di partire: la riga sta in testa allo stack («script.js:12»).
+  const riga = err && err.name === 'SyntaxError' ? String(err.stack ?? '').match(/^script\.js:(\d+)/) : null;
+  if (riga) messaggio += ` (line ${riga[1]})`;
   vm.runInContext(`window.__officina.errori.push(${JSON.stringify(messaggio)})`, ctx);
 }
 

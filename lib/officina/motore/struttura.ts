@@ -2,12 +2,14 @@
  * riordinare il codice (Lezione 4: «anche i pulsanti in una variabile») o di mettere un valore
  * in una costante. Il correttore non li vede, perché la pagina fa le stesse cose; un conto sul
  * codice sì, esatto e senza IA. Il messaggio dice l'errore fatto, come gli altri. Modulo puro. */
-import type { Fase } from './tipi';
+import type { Fase, Prova } from './tipi';
 
 /** Una ricerca con getElementById: l'id e se sta dentro un blocco { } (una funzione, di solito). */
 export interface Ricerca {
   id: string;
   dentro: boolean;
+  /** Sta sotto la prima funzione dichiarata: in fondo al codice, non in alto. */
+  sotto: boolean;
 }
 
 const RICERCA = /^getElementById\(\s*(["'`])([^"'`]*)\1\s*\)/;
@@ -30,6 +32,7 @@ function analizza(js: string): { ricerche: Ricerca[]; commenti: number } {
   const ricerche: Ricerca[] = [];
   let commenti = 0;
   let profondita = 0;
+  let funzioneVista = false;
   let i = 0;
   while (i < js.length) {
     const c = js[i];
@@ -51,10 +54,13 @@ function analizza(js: string): { ricerche: Ricerca[]; commenti: number } {
     } else if (c === '}') {
       profondita = Math.max(0, profondita - 1);
       i += 1;
+    } else if (c === 'f' && profondita === 0 && /^function\b/.test(js.slice(i, i + 9)) && !/[\w$.]/.test(js[i - 1] ?? '')) {
+      funzioneVista = true;
+      i += 8;
     } else if (c === 'g' && js.startsWith('getElementById', i)) {
       const m = js.slice(i).match(RICERCA);
       if (m) {
-        ricerche.push({ id: m[2], dentro: profondita > 0 });
+        ricerche.push({ id: m[2], dentro: profondita > 0, sotto: funzioneVista });
         i += m[0].length;
       } else {
         i += 1;
@@ -106,7 +112,19 @@ export function volteNelCodice(js: string, testo: string): number {
 const elenca = (voci: string[]) => (voci.length === 1 ? voci[0] : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`);
 
 /** Il messaggio per l'allievo se il codice non rispetta i controlli sul testo della fase; null se va bene. */
-export function controlloStruttura(fase: Pick<Fase, 'elementiInAlto' | 'almenoCommenti' | 'scrittoUnaVolta'>, js: string): string | null {
+/** Gli id che le prove toccano (clic, caselle, controlli): sono gli elementi che il codice usa di sicuro. */
+export function idDelleProve(prove: Prova[]): string[] {
+  const id = new Set<string>();
+  for (const prova of prove) {
+    for (const p of prova.passi) {
+      const selettore = 'su' in p ? p.su : 'in' in p ? p.in : 'di' in p ? p.di : '';
+      if (/^#[\w-]+$/.test(selettore)) id.add(selettore.slice(1));
+    }
+  }
+  return [...id];
+}
+
+export function controlloStruttura(fase: Pick<Fase, 'elementiInAlto' | 'almenoCommenti' | 'scrittoUnaVolta'> & { prove?: Prova[] }, js: string): string | null {
   if (fase.scrittoUnaVolta) {
     const { testo, cosa } = fase.scrittoUnaVolta;
     const volte = volteNelCodice(js, testo);
@@ -138,6 +156,18 @@ export function controlloStruttura(fase: Pick<Fase, 'elementiInAlto' | 'almenoCo
   const dentro = [...new Set(ricerche.filter((r) => r.dentro).map((r) => `«${r.id}»`))];
   if (dentro.length > 0) {
     return `La pagina funziona, ma cerchi ${elenca(dentro)} con getElementById dentro una funzione: in questa fase gli elementi si cercano in alto, fuori dalle funzioni.`;
+  }
+
+  const sotto = ricerche.filter((r) => r.sotto).map((r) => `«${r.id}»`);
+  if (sotto.length > 0) {
+    return `La pagina funziona, ma cerchi ${elenca(sotto)} con getElementById sotto le funzioni: in questa fase gli elementi si cercano in alto, prima delle funzioni, ognuno nella sua variabile.`;
+  }
+
+  // Senza variabile la pagina funziona lo stesso: il browser dà a ogni elemento un nome uguale
+  // al suo id. Ma non è quello che la fase chiede, e fuori da qui non ci si può contare.
+  const mai = idDelleProve(fase.prove ?? []).filter((id) => !conti.has(id)).map((id) => `«${id}»`);
+  if (mai.length > 0) {
+    return `La pagina funziona, ma non cerchi mai ${elenca(mai)} con getElementById: in questa fase ogni elemento che usi si cerca una volta, in alto, e si mette in una variabile.`;
   }
   return null;
 }

@@ -95,10 +95,17 @@ Costo: circa un terzo di centesimo a consegna promossa, uno o due secondi di att
 
 Le forme che si possono contare non dipendono dal modello: i **controlli sul testo del
 codice** (`motore/struttura.ts`), esatti e senza IA, vengono prima del giudice. Ogni id
-cercato una volta sola in alto (`elementiInAlto`, le fasi di riordino), un minimo di commenti
+cercato una volta sola in alto (`elementiInAlto`, le fasi di riordino: mai dentro una funzione,
+mai sotto le funzioni, e ogni id toccato dalle prove va cercato davvero, perché il browser fa
+funzionare `esito.innerHTML` anche senza variabile), un minimo di commenti
 (`almenoCommenti`), il valore della costante scritto una volta sola nel codice
 (`scrittoUnaVolta`: il negozio del campanello, il condominio del citofono, il torneo del
 tabellone, dalla fase della `const` in poi).
+
+Quando la prova fallisce in un modo in cui la pagina da sola dice poco, il messaggio prende un
+**indizio dal testo del codice** (`motore/indizi.ts`): la riga e l'errore per `else (…)`,
+`if {` ed `elseif`, il nome italiano di un colore (`"verde"`) assegnato a uno stile. Non sono
+regole: si guardano solo a prova già fallita.
 
 Ogni consegna con la pagina giusta lascia una riga nel **registro del giudice** del lavoro
 (`giudice` in `LavoroDoc`, le ultime 60): OK, NO con il motivo, CONTROLLO (fermata dai conti

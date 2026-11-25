@@ -49,7 +49,7 @@ export function generaPorta(seme: number): Compito {
     pannelli: ['js'],
     fasi: [
       {
-        consegna: `**Entra** chiede la parola d'ordine con \`prompt\`.\n1. Se la risposta è \`${parola}\`, il paragrafo dell'esito (id \`esito\`) dice esattamente \`${BENVENUTO}\`, senza emoji.\n2. Altrimenti dice esattamente \`${SBAGLIATA}\`.\nLa parola si confronta con \`===\`. È un testo: nel codice va fra virgolette. La scelta la fanno \`if\` ed \`else\`.`,
+        consegna: `**Entra** (id \`btnEntra\`) chiede la parola d'ordine con \`prompt\`.\n1. Se la risposta è \`${parola}\`, il paragrafo dell'esito (id \`esito\`) dice esattamente \`${BENVENUTO}\`, senza emoji.\n2. Altrimenti dice esattamente \`${SBAGLIATA}\`.\nLa parola si confronta con \`===\`. È un testo: nel codice va fra virgolette. La scelta la fanno \`if\` ed \`else\`.`,
         regola: `${REGOLE.treGesti} ${REGOLE.decisioneConIf} La parola si confronta con ===.`,
         prove: [
           {
@@ -88,7 +88,7 @@ export function generaPorta(seme: number): Compito {
         ],
       },
       {
-        consegna: `**Controlla l'età** chiede gli anni con \`prompt\` e li trasforma in numero con \`Number()\`. Da ${etaMinima} anni in su (\`>=\`) il paragrafo (id \`eta\`, senza accento) dice \`Puoi entrare\`, altrimenti \`Troppo giovane\`.`,
+        consegna: `Ora tocca al secondo pulsante, **Controlla l'età** (id \`btnEta\`). Scrivi una **nuova funzione** sotto \`entra\` e collegala al suo pulsante: \`entra\` resta com'è.\n1. La nuova funzione chiede gli anni con \`prompt\` e li trasforma in numero con \`Number()\`.\n2. Da ${etaMinima} anni in su (\`>=\`) il paragrafo dell'età (id \`eta\`, senza accento) dice esattamente \`Puoi entrare\`.\n3. Altrimenti dice esattamente \`Troppo giovane\`.\nIl ${etaMinima} si scrive senza virgolette: è un numero.`,
         regola: `${REGOLE.treGesti} ${REGOLE.decisioneConIf} La risposta si converte con Number() e si confronta con >= (o equivalente).`,
         prove: [
           {
@@ -110,7 +110,7 @@ export function generaPorta(seme: number): Compito {
         ],
       },
       {
-        consegna: `Ora il messaggio dell'età dice anche gli anni risposti. Per esempio:\n1. Con ${etaOk} anni dice \`${puoi(etaOk)}\`.\n2. Con ${etaNo} anni dice \`${giovane(etaNo)}\`.\nIl numero degli anni cambia a ogni risposta: è la variabile. Il resto va scritto identico, e dopo i due punti si scrive minuscolo. Il messaggio si costruisce con tre pezzi uniti dal \`+\`: \`"Hai "\`, poi la variabile, poi \`" anni: puoi entrare"\`. Gli spazi stanno dentro le virgolette. Nell'\`else\` l'ultimo pezzo è \`" anni: troppo giovane, servono ${etaMinima}"\`: il ${etaMinima} lo scrivi direttamente nel testo.`,
+        consegna: `Ora il messaggio dell'età dice anche gli anni risposti. Per esempio, con ${etaOk} anni dice \`${puoi(etaOk)}\` e con ${etaNo} anni dice \`${giovane(etaNo)}\`.\n1. Il numero degli anni cambia a ogni risposta: nel messaggio ci va la **variabile**, non un numero scritto a mano.\n2. Nelle graffe dell'\`if\` il messaggio è fatto di tre pezzi uniti dal \`+\`: \`"Hai "\`, poi la variabile, poi \`" anni: puoi entrare"\`.\n3. Nelle graffe dell'\`else\` cambia solo l'ultimo pezzo: \`" anni: troppo giovane, servono ${etaMinima}"\`. Il ${etaMinima} lo scrivi direttamente nel testo.\nGli spazi stanno dentro le virgolette, e dopo i due punti si scrive minuscolo.`,
         regola: `${REGOLE.treGesti} ${REGOLE.decisioneConIf} ${REGOLE.datiDalPrompt}`,
         prove: [
           {
@@ -128,7 +128,7 @@ export function generaPorta(seme: number): Compito {
         ],
       },
       {
-        consegna: '**Il voto del socio** chiede un voto con `prompt` e lo trasforma in numero con `Number()`. Scrivi una nuova funzione e collegala al pulsante, come per gli altri due. Nel paragrafo (id `giudizio`) va solo la parola, senza emoji né punto esclamativo:\n1. Da 9 in su dice `Ottimo`.\n2. Da 6 in su dice `Sufficiente`.\n3. Sotto il 6 dice `Insufficiente`.\nLe tre vie sono `if`, `else if` ed `else`: prima si controlla il 9, poi il 6.',
+        consegna: '**Il voto del socio** (id `btnVoto`) chiede un voto con `prompt` e lo trasforma in numero con `Number()`. Scrivi una nuova funzione e collegala al pulsante, come per gli altri due. Nel paragrafo (id `giudizio`) va solo la parola, senza emoji né punto esclamativo:\n1. Da 9 in su dice `Ottimo`.\n2. Da 6 in su dice `Sufficiente`.\n3. Sotto il 6 dice `Insufficiente`.\nLe tre vie sono `if`, `else if` ed `else`: prima si controlla il 9, poi il 6.',
         regola: `${REGOLE.treGesti} La scelta a tre vie la fa un if / else if / else sul voto convertito con Number(): non valgono testi fissi.`,
         prove: [
           { nome: 'rispondendo «10»', passi: [risposte('10'), clic('btnVoto', 'Il voto del socio'), testo('giudizio', 'Ottimo', 'Con 10 dice «Ottimo»', 'Il primo if controlla il voto da 9 in su.')] },
@@ -139,7 +139,7 @@ export function generaPorta(seme: number): Compito {
       },
       {
         consegna:
-          'La porta funziona: ora **riordina il codice**, come nella Lezione 4.\n1. In alto, fuori dalle funzioni, salva in una variabile ogni elemento che usi: i tre paragrafi (`esito`, `eta`, `giudizio`) e i tre pulsanti. I nomi delle variabili li scegli tu.\n2. Dentro le funzioni cancella le righe con `getElementById`: ora le funzioni usano le variabili di sopra.\n3. Anche i collegamenti con `addEventListener` partono dalle variabili dei pulsanti.\nAlla fine ogni id si cerca con `getElementById` **una volta sola**. Attento ai nomi: se il paragrafo si chiama `eta`, il numero degli anni dentro la funzione deve avere un altro nome (per esempio `anni`). La porta deve fare esattamente le stesse cose di prima.',
+          'La porta funziona: ora **riordina il codice**, come nella Lezione 4.\n1. In alto, fuori dalle funzioni, salva in una variabile ogni elemento che usi: i tre paragrafi (`esito`, `eta`, `giudizio`) e i tre pulsanti (`btnEntra`, `btnEta`, `btnVoto`). I nomi delle variabili li scegli tu.\n2. Dentro le funzioni cancella le righe con `getElementById`: ora le funzioni usano le variabili di sopra.\n3. Anche i collegamenti con `addEventListener` partono dalle variabili dei pulsanti.\nAlla fine ogni id si cerca con `getElementById` **una volta sola**. Attento ai nomi: se il paragrafo si chiama `eta`, il numero degli anni dentro la funzione deve avere un altro nome (per esempio `anni`). La porta deve fare esattamente le stesse cose di prima.',
         regola: `${REGOLE.treGesti} ${REGOLE.decisioneConIf} ${REGOLE.elementiInVariabili}`,
         elementiInAlto: true,
         prove: [

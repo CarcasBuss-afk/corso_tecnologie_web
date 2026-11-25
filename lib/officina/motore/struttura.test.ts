@@ -12,8 +12,8 @@ function f() {
   document.getElementById( 'stato' ).innerHTML = "}";
 }`;
     expect(ricercheGetElementById(js)).toEqual([
-      { id: 'lampada', dentro: false },
-      { id: 'stato', dentro: true },
+      { id: 'lampada', dentro: false, sotto: false },
+      { id: 'stato', dentro: true, sotto: true },
     ]);
   });
 
@@ -34,6 +34,22 @@ function f() {
   it('va bene con ogni id cercato una volta in alto, e non conta nelle fasi senza la regola', () => {
     expect(controlloStruttura(FASE, 'let a = document.getElementById("a");\nfunction f() { a.innerHTML = "x"; }')).toBeNull();
     expect(controlloStruttura({}, 'document.getElementById("a"); document.getElementById("a");')).toBeNull();
+  });
+
+  it('ferma le ricerche messe sotto le funzioni, in fondo al codice', () => {
+    const js = 'function entra() {\n  esito.innerHTML = "x";\n}\nlet esito = document.getElementById("esito");\ndocument.getElementById("btnEntra").addEventListener("click", entra);';
+    expect(controlloStruttura(FASE, js)).toBe(
+      'La pagina funziona, ma cerchi «esito» e «btnEntra» con getElementById sotto le funzioni: in questa fase gli elementi si cercano in alto, prima delle funzioni, ognuno nella sua variabile.',
+    );
+  });
+
+  it('ferma chi cancella i getElementById senza creare le variabili (il browser dà il nome dell\'id)', () => {
+    const prove = [{ passi: [{ fai: 'clic' as const, su: '#btnEntra' }, { controlla: 'testo' as const, di: '#esito', uguale: 'x', descrizione: '', hint: '' }] }];
+    const js = 'let tasto = document.getElementById("btnEntra");\nfunction entra() {\n  esito.innerHTML = "x";\n}\ntasto.addEventListener("click", entra);';
+    expect(controlloStruttura({ ...FASE, prove }, js)).toBe(
+      'La pagina funziona, ma non cerchi mai «esito» con getElementById: in questa fase ogni elemento che usi si cerca una volta, in alto, e si mette in una variabile.',
+    );
+    expect(controlloStruttura({ ...FASE, prove }, 'let esito = document.getElementById("esito");\n' + js)).toBeNull();
   });
 
   describe('il valore scritto una volta sola, nella const', () => {

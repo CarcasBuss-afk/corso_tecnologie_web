@@ -31,7 +31,14 @@ export const CORRETTORE_JS = `(function () {
       try {
         if (!this.__officinaEventi) Object.defineProperty(this, '__officinaEventi', { value: {}, enumerable: false });
         var t = String(tipo);
-        this.__officinaEventi[t] = (this.__officinaEventi[t] || 0) + 1;
+        // addEventListener("click", saluta()) passa il risultato, non la funzione: il browser
+        // non collega niente. Si annota a parte, per dirlo.
+        if (typeof f === 'function' || (f && typeof f.handleEvent === 'function')) {
+          this.__officinaEventi[t] = (this.__officinaEventi[t] || 0) + 1;
+        } else {
+          if (!this.__officinaVuoti) Object.defineProperty(this, '__officinaVuoti', { value: {}, enumerable: false });
+          this.__officinaVuoti[t] = true;
+        }
       } catch (err) { /* un oggetto che non si lascia annotare: pazienza */ }
       return aggiungiOriginale.call(this, tipo, f, opzioni);
     };
@@ -111,7 +118,8 @@ export const CORRETTORE_JS = `(function () {
       O.ultimoClic = {
         pulsante: scritta || (el.id ? el.id : p.su),
         collegato: collegatoAlClic(el),
-        eventi: el.__officinaEventi ? Object.keys(el.__officinaEventi) : []
+        eventi: el.__officinaEventi ? Object.keys(el.__officinaEventi) : [],
+        senzaFunzione: Boolean(el.__officinaVuoti && el.__officinaVuoti.click)
       };
       el.click();
       return null;

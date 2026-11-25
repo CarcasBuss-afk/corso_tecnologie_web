@@ -119,6 +119,9 @@ function messaggioConsole(c: Extract<Controllo, { controlla: 'console' }>, righe
 
 /** Il clic non arriva a nessuna funzione: è l'errore, qualunque cosa controllasse il passo dopo. */
 function messaggioScollegato(clic: Clic): string {
+  if (clic.senzaFunzione) {
+    return `Il pulsante ${v(clic.pulsante)} ha il suo addEventListener, ma senza una funzione da chiamare: dopo "click" va il nome della funzione senza le tonde (saluta, non saluta()). Con le tonde la funzione parte subito, all'apertura della pagina, e al clic non succede niente.`;
+  }
   const altri = clic.eventi.filter((t) => t !== 'click');
   if (altri.length > 0) {
     return `Il pulsante ${v(clic.pulsante)} ascolta l'evento ${altri.map(v).join(' e ')}, non il clic: cliccandolo non succede niente.`;
@@ -139,6 +142,7 @@ export function messaggioControllo(c: Controllo, e: EsitoControllo): string {
     case 'testo': {
       const el = maiuscola(nomeElemento(c, e, 0));
       if (c.uguale !== undefined) {
+        if (c.uguale === '') return `${el} dice ${v(attuale)}, invece deve essere ${vuoto(e)}.`;
         if (attuale === '') return `${el} è ${vuoto(e)}, invece deve dire ${v(c.uguale)}.`;
         const d = differenza(attuale, c.uguale);
         return `${d}${d ? nomeElemento(c, e, 0) : el} dice ${v(attuale)}, invece deve dire ${v(c.uguale)}.`;

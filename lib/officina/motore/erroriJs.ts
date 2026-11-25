@@ -29,7 +29,17 @@ export function traduciErroreJs(messaggio: string): string {
   if ((n = nome(m, /(?:ReferenceError:\s+)?(\S+) is not defined/))) {
     const giusto = NOMI_DEL_CORSO.find((g) => g.toLowerCase() === n!.toLowerCase() && g !== n);
     if (giusto) return `«${n}» non esiste: JavaScript distingue maiuscole e minuscole, si scrive «${giusto}». ${originale}`;
-    return `«${n}» non esiste: controlla come l'hai scritto (maiuscole e minuscole contano) e se l'hai dichiarato con let prima di usarlo. ${originale}`;
+    return `«${n}» non esiste: se è un testo, va fra virgolette. Se è il nome di una variabile o di una funzione, controlla come l'hai scritto (maiuscole e minuscole contano) e se l'hai dichiarato con let prima di usarlo. ${originale}`;
+  }
+  // eta.innerHTML = ... quando «eta» è diventata il numero degli anni: due variabili con lo stesso nome.
+  let su: RegExpMatchArray | null;
+  if ((su = m.match(/Cannot create property '([^']+)' on (number|string|boolean) '([^']*)'/))) {
+    const cosa = su[2] === 'number' ? 'un numero' : su[2] === 'string' ? 'un testo' : 'un vero/falso';
+    return `Usi «${su[1]}» su ${cosa} («${su[3]}»), non su un elemento della pagina: forse due variabili hanno lo stesso nome, e quella con ${cosa} ha preso il posto di quella con l'elemento. Dai due nomi diversi. ${originale}`;
+  }
+  if (/Cannot (?:read|set) propert(?:y|ies) of undefined/.test(m)) {
+    const prop = nome(m, /(?:reading|setting) '([^']+)'/);
+    return `Chiedi ${prop ? `«${prop}»` : 'qualcosa'} a una cosa che non esiste (undefined): guarda che cosa c'è scritto prima del punto. Se è una variabile, forse contiene un numero o un testo e non un elemento della pagina. ${originale}`;
   }
   if (/Cannot (?:read|set) propert(?:y|ies) of null/.test(m) || /null is not an object/.test(m)) {
     const prop = nome(m, /reading '([^']+)'/) ?? nome(m, /setting '([^']+)'/) ?? nome(m, /evaluating '[^.]+\.([^'.]+)'/);
@@ -40,12 +50,18 @@ export function traduciErroreJs(messaggio: string): string {
   }
   if (/SyntaxError/.test(m)) {
     if (/Unexpected end of input/.test(m)) return `Manca qualcosa alla fine: una graffa } o una parentesi ) che chiude. Conta le aperte e le chiuse. ${originale}`;
-    if (/missing \) after argument list/.test(m)) return `Manca una parentesi tonda che chiude ) dopo gli argomenti di una funzione. ${originale}`;
-    if (/Invalid or unexpected token/.test(m)) return `C'è un carattere che JavaScript non capisce: una virgoletta non chiusa, un apostrofo nel testo, un simbolo di troppo. ${originale}`;
-    if (/Unexpected identifier/.test(m)) return `Due parole attaccate senza il simbolo che le lega: controlla punti, parentesi e virgolette nella riga. ${originale}`;
-    if (/Unexpected token/.test(m)) return `C'è un simbolo fuori posto: una parentesi, una graffa o una virgola che non torna. ${originale}`;
-    if (/has already been declared/.test(m)) return `Hai dichiarato due volte la stessa variabile con let: la seconda volta basta il nome, senza let. ${originale}`;
-    return `Errore di scrittura nel codice: controlla parentesi, graffe e virgolette. ${originale}`;
+    // La riga è quella dove JavaScript si è fermato: l'errore è lì o poco sopra.
+    const r = m.match(RIGA);
+    const dove = r ? `Riga ${r[1]}. ` : '';
+    if (/missing \) after argument list/.test(m)) return `${dove}Manca una parentesi tonda che chiude ) dopo gli argomenti di una funzione. ${originale}`;
+    if (/Invalid or unexpected token/.test(m)) return `${dove}C'è un carattere che JavaScript non capisce: una virgoletta non chiusa, un apostrofo nel testo, un simbolo di troppo. ${originale}`;
+    if (/Unexpected identifier/.test(m)) return `${dove}Due parole attaccate senza il simbolo che le lega: controlla punti, parentesi e virgolette nella riga. ${originale}`;
+    if (/Unexpected token/.test(m)) return `${dove}C'è un simbolo fuori posto: una parentesi, una graffa o una virgola che non torna. ${originale}`;
+    if (/has already been declared/.test(m)) {
+      const doppia = nome(m, /Identifier '([^']+)'/);
+      return `${dove}Hai dichiarato due volte ${doppia ? `«${doppia}»` : 'la stessa variabile'} con let: la seconda volta basta il nome, senza let. Se sono due cose diverse (un elemento della pagina e un numero, per esempio), dai due nomi diversi. ${originale}`;
+    }
+    return `${dove}Errore di scrittura nel codice: controlla parentesi, graffe e virgolette. ${originale}`;
   }
   if (/Assignment to constant variable/.test(m)) {
     return `Stai cambiando una variabile dichiarata con const: se deve cambiare, dichiarala con let. ${originale}`;

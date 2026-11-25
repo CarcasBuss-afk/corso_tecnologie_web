@@ -37,11 +37,11 @@ export function generaTermometro(seme: number): Compito {
       lezione: 'Modulo 4 · Lezione 6',
       committente: `${bagnino}, il bagnino della «${piscina}», misura ogni mattina la temperatura dell'acqua: vuole una pagina che gli dica subito se si può nuotare.`,
       prodotto: 'Una pagina con un pulsante che chiede i gradi dell\'acqua e decide il messaggio con if, else ed else if.',
-      dati: [`si nuota da ${minima} gradi in su`, `l'acqua è troppo calda da ${massima} gradi in su`],
+      dati: [`si nuota da ${minima} a ${massima - 1} gradi`, `l'acqua è troppo fredda sotto i ${minima} gradi`, `l'acqua è troppo calda da ${massima} gradi in su`],
       risultatoFinale: [
         `«Misura l'acqua» chiede i gradi con prompt e li trasforma in numero con Number().`,
         `Sotto ${minima} gradi dice «${FREDDA}», in rosso.`,
-        `Da ${minima} gradi in su dice «${NUOTARE}», in verde.`,
+        `Da ${minima} a ${massima - 1} gradi dice «${NUOTARE}», in verde.`,
         `Da ${massima} gradi in su dice «${CALDA}», in rosso.`,
       ],
     },
@@ -49,7 +49,7 @@ export function generaTermometro(seme: number): Compito {
     pannelli: ['js'],
     fasi: [
       {
-        consegna: `Il pulsante **Misura l'acqua** (id \`btnAcqua\`) chiede i gradi dell'acqua e risponde nel paragrafo (id \`messaggio\`).\n1. Scrivi una funzione e collegala al pulsante con \`addEventListener\`.\n2. Dentro, chiedi i gradi: \`let testo = prompt("...");\`. La domanda la scegli tu.\n3. Trasforma la risposta in numero: \`let gradi = Number(testo);\`.\n4. Cerca il paragrafo: \`let messaggio = document.getElementById("messaggio");\`.\n5. Scrivi \`if (gradi >= ${minima}) {\`: nelle graffe il paragrafo dice esattamente \`${NUOTARE}\`.\n6. Poi \`} else {\`: nelle graffe il paragrafo dice esattamente \`${FREDDA}\`.\nDa ${minima} gradi in su si nuota, sotto ${minima} no. Il ${minima} si scrive senza virgolette: è un numero.`,
+        consegna: `Il pulsante **Misura l'acqua** (id \`btnAcqua\`) chiede i gradi dell'acqua e risponde nel paragrafo (id \`messaggio\`).\n1. Scrivi una funzione e collegala al pulsante con \`addEventListener\`.\n2. Dentro, chiedi i gradi: \`let testo = prompt("...");\`. La domanda la scegli tu.\n3. Trasforma la risposta in numero: \`let gradi = Number(testo);\`.\n4. Cerca il paragrafo: \`let messaggio = document.getElementById("messaggio");\`.\n5. Scrivi \`if (gradi >= ${minima}) {\`: nelle graffe il paragrafo dice esattamente \`${NUOTARE}\`.\n6. Poi \`} else {\`: nelle graffe il paragrafo dice esattamente \`${FREDDA}\`.\nPer ora le strade sono due: da ${minima} gradi in su si nuota, sotto ${minima} no. L'acqua troppo calda arriva nella fase 3. Il ${minima} si scrive senza virgolette: è un numero.`,
         regola: `${REGOLE.treGesti} ${REGOLE.decisioneConIf} La risposta si converte con Number() e si confronta con >= ${minima} (o equivalente).`,
         prove: [
           {
