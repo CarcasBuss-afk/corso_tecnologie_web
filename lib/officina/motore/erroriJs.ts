@@ -55,6 +55,7 @@ export function traduciErroreJs(messaggio: string): string {
     const dove = r ? `Riga ${r[1]}. ` : '';
     if (/missing \) after argument list/.test(m)) return `${dove}Manca una parentesi tonda che chiude ) dopo gli argomenti di una funzione. ${originale}`;
     if (/Invalid or unexpected token/.test(m)) return `${dove}C'è un carattere che JavaScript non capisce: una virgoletta non chiusa, un apostrofo nel testo, un simbolo di troppo. ${originale}`;
+    if (/Unexpected (?:string|number|template string)/.test(m)) return `${dove}Due pezzi attaccati senza niente in mezzo: fra un testo e una variabile ci vuole il +. ${originale}`;
     if (/Unexpected identifier/.test(m)) return `${dove}Due parole attaccate senza il simbolo che le lega: controlla punti, parentesi e virgolette nella riga. ${originale}`;
     if (/Unexpected token/.test(m)) return `${dove}C'è un simbolo fuori posto: una parentesi, una graffa o una virgola che non torna. ${originale}`;
     if (/has already been declared/.test(m)) {
@@ -65,6 +66,12 @@ export function traduciErroreJs(messaggio: string): string {
   }
   if (/Assignment to constant variable/.test(m)) {
     return `Stai cambiando una variabile dichiarata con const: se deve cambiare, dichiarala con let. ${originale}`;
+  }
+  if ((n = nome(m, /Cannot access '([^']+)' before initialization/))) {
+    return `Usi «${n}» prima della riga in cui la dichiari con let. Se fuori dalla funzione c'è già una «${n}» (un elemento della pagina, per esempio), quella dichiarata dentro la nasconde: dai due nomi diversi. Se invece «${n}» è anche il nome di una funzione che stai chiamando, cambia il nome alla variabile. ${originale}`;
+  }
+  if (/Failed to execute 'addEventListener'/.test(m)) {
+    return `In addEventListener, dopo "click", ci va il nome della funzione così com'è: senza virgolette e senza tonde. ${originale}`;
   }
   if (/is not iterable|Cannot access .* before initialization/.test(m)) {
     return `Usi una variabile prima di averla dichiarata: sposta il let più in alto. Se la variabile si chiama come la funzione che stai chiamando (let media = media(...)), cambia il nome alla variabile. ${originale}`;

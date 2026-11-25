@@ -5,7 +5,7 @@
  * sceglie la correzione: il messaggio lo dice, altrimenti l'allievo li scrive nel codice.
  * Modulo puro: lo usano il browser e il server. */
 import { traduciErroreJs } from './erroriJs';
-import { indizioColore, indizioSintassi } from './indizi';
+import { indizioColore, indizioConfronto, indizioProprieta, indizioSintassi } from './indizi';
 import { messaggioControllo, messaggioErrore } from './messaggi';
 import { eControllo, type Controllo, type EsitoControllo, type EsitoProva, type Prova, type Valutazione } from './tipi';
 
@@ -37,7 +37,10 @@ export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | nu
   const messaggio = messaggioControllo(c, p.controlli[i]);
   const collegato = p.controlli[i].dopoClic?.collegato !== false;
   const colore = js && collegato && !p.controlli[i].mancante && c.controlla === 'stile' && /color/i.test(c.proprieta) ? indizioColore(js) : null;
-  return colore ? `${messaggio} ${colore}` : messaggio;
+  if (colore) return `${messaggio} ${colore}`;
+  // La pagina non è come deve: se nel codice c'è un errore di quelli che non danno errore, lo si dice.
+  const muto = js && collegato && !p.controlli[i].mancante ? (indizioConfronto(js) ?? indizioProprieta(js)) : null;
+  return muto ? `${messaggio} ${muto}` : messaggio;
 }
 
 /**

@@ -56,6 +56,14 @@ export function generaPizzeria(seme: number): Compito {
     }
   }
 
+  /* L'ordine che fa esattamente la soglia, per provare il >=: con certi prezzi non esiste (9 e 3 non fanno mai 40). */
+  let allaSoglia: { pizze: number; bibite: number } | null = null;
+  for (let p = 1; p <= 10 && !allaSoglia; p++) {
+    for (let b = 0; b <= 10 && !allaSoglia; b++) {
+      if (conto(p, b) === soglia) allaSoglia = { pizze: p, bibite: b };
+    }
+  }
+
   const prove = (pizze: number, bibite: number) => [scrivi('pizze', String(pizze), 'Pizze'), scrivi('bibite', String(bibite), 'Bibite'), clic('btnCalcola', 'Calcola il conto')];
 
   return {
@@ -76,7 +84,7 @@ export function generaPizzeria(seme: number): Compito {
     pannelli: ['js'],
     fasi: [
       {
-        consegna: `Il pulsante **Calcola il conto** (id \`btnCalcola\`) legge le caselle delle pizze e delle bibite (id \`pizze\` e \`bibite\`) con \`.value\` e \`Number()\`. Poi scrive nel paragrafo del totale (id \`totale\`) \`Totale: N €\`, dove N è \`pizze * ${prezzoPizza} + bibite * ${prezzoBibita}\`.\nAttenzione: qui il paragrafo ha id \`totale\`, non \`conto\` come nel manuale.`,
+        consegna: `Il pulsante **Calcola il conto** (id \`btnCalcola\`) fa il conto delle pizze e delle bibite.\n1. Scrivi una funzione e collegala al pulsante con \`addEventListener\`.\n2. Dentro, leggi le caselle delle pizze e delle bibite (id \`pizze\` e \`bibite\`) con \`.value\` e \`Number()\`, ognuna nella sua variabile.\n3. Calcola il totale in una variabile: \`pizze * ${prezzoPizza} + bibite * ${prezzoBibita}\`.\n4. Scrivi nel paragrafo del totale (id \`totale\`) \`Totale: N €\`, con N il totale calcolato. Per esempio, con ${piccolo.pizze} pizza e ${piccolo.bibite} bibita scrive \`Totale: ${conto(piccolo.pizze, piccolo.bibite)} €\`.\nAttenzione: qui il paragrafo ha id \`totale\`, non \`conto\` come nel manuale.`,
         regola: `${REGOLE.treGesti} ${REGOLE.datiDalleCaselle}`,
         prove: [
           {
@@ -95,7 +103,7 @@ export function generaPizzeria(seme: number): Compito {
         codiceIniziale: '// 1. Scrivi la funzione\n\n// 2. Collega il pulsante alla funzione\n',
       },
       {
-        consegna: `Ora lo sconto. Se il totale è ${soglia} € o più (\`>=\`), si tolgono ${sconto} € e il paragrafo dice \`Totale: N € (sconto di ${sconto} €)\`, con N già scontato. Scrivi solo queste parole, non quelle del manuale. Sotto i ${soglia} € il testo resta come prima.`,
+        consegna: `Ora lo sconto: da ${soglia} € in su si tolgono ${sconto} €.\n1. Dopo aver calcolato il totale, aggiungi un \`if\`: se il totale è ${soglia} € o più (\`>=\`), togli ${sconto} € al totale.\n2. In quel caso il paragrafo dice \`Totale: N € (sconto di ${sconto} €)\`, con N già scontato. Scrivi solo queste parole, non quelle del manuale.\n3. Sotto i ${soglia} € il testo resta come prima: \`Totale: N €\`.\nCon ${soglia} € esatti lo sconto c'è già.`,
         regola: `${REGOLE.treGesti} ${REGOLE.datiDalleCaselle} Lo sconto lo decide un if sul totale calcolato.`,
         prove: [
           {
@@ -106,6 +114,17 @@ export function generaPizzeria(seme: number): Compito {
             nome: `con ${piccolo.pizze} pizza e ${piccolo.bibite} bibita`,
             passi: [...prove(piccolo.pizze, piccolo.bibite), testo('totale', testoTotale(piccolo.pizze, piccolo.bibite), `Dice «${testoTotale(piccolo.pizze, piccolo.bibite)}»`, 'Sotto la soglia il testo resta quello di prima, senza sconto.')],
           },
+          ...(allaSoglia
+            ? [
+                {
+                  nome: `con ${allaSoglia.pizze} ${allaSoglia.pizze === 1 ? 'pizza' : 'pizze'} e ${allaSoglia.bibite} ${allaSoglia.bibite === 1 ? 'bibita' : 'bibite'}: ${soglia} € esatti`,
+                  passi: [
+                    ...prove(allaSoglia.pizze, allaSoglia.bibite),
+                    testo('totale', testoTotale(allaSoglia.pizze, allaSoglia.bibite), `Con ${soglia} € esatti dice «${testoTotale(allaSoglia.pizze, allaSoglia.bibite)}»`, `Con ${soglia} € esatti lo sconto c'è già: il confronto giusto è >= (maggiore o uguale), non >.`),
+                  ],
+                },
+              ]
+            : []),
         ],
       },
       {

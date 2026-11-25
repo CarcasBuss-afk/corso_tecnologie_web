@@ -2,6 +2,7 @@
  * riordinare il codice (Lezione 4: «anche i pulsanti in una variabile») o di mettere un valore
  * in una costante. Il correttore non li vede, perché la pagina fa le stesse cose; un conto sul
  * codice sì, esatto e senza IA. Il messaggio dice l'errore fatto, come gli altri. Modulo puro. */
+import { spoglia } from './fatti';
 import type { Fase, Prova } from './tipi';
 
 /** Una ricerca con getElementById: l'id e se sta dentro un blocco { } (una funzione, di solito). */
@@ -111,6 +112,25 @@ export function volteNelCodice(js: string, testo: string): number {
 
 const elenca = (voci: string[]) => (voci.length === 1 ? voci[0] : `${voci.slice(0, -1).join(', ')} e ${voci[voci.length - 1]}`);
 
+/**
+ * Gli elementi usati con il solo nome dell'id (totale.innerHTML = ...), senza getElementById e
+ * senza una variabile: il browser lo lascia fare, ma il corso no, e fuori dall'Officina è un
+ * codice che si rompe appena una variabile prende lo stesso nome. Si guardano solo gli id che
+ * le prove toccano e che nel codice compaiono davvero come nome seguito dal punto.
+ */
+function senzaCercare(prove: Prova[], js: string): string | null {
+  const cercati = new Set(ricercheGetElementById(js).map((r) => r.id));
+  const codice = spoglia(js);
+  const usati = idDelleProve(prove).filter((id) => {
+    if (cercati.has(id)) return false;
+    if (new RegExp(`(?:let|const|var)\\s+${id}(?![\\w$])`).test(codice)) return false;
+    return new RegExp(`(?<![\\w$.])${id}\\s*\\.`).test(codice);
+  });
+  if (usati.length === 0) return null;
+  const nomi = usati.map((id) => `«${id}»`);
+  return `La pagina funziona, ma usi ${elenca(nomi)} senza ${usati.length === 1 ? 'cercarlo' : 'cercarli'} con getElementById: un elemento della pagina si prende sempre con document.getElementById("…"), anche se il browser a volte lo trova lo stesso.`;
+}
+
 /** Il messaggio per l'allievo se il codice non rispetta i controlli sul testo della fase; null se va bene. */
 /** Gli id che le prove toccano (clic, caselle, controlli): sono gli elementi che il codice usa di sicuro. */
 export function idDelleProve(prove: Prova[]): string[] {
@@ -143,7 +163,7 @@ export function controlloStruttura(fase: Pick<Fase, 'elementiInAlto' | 'almenoCo
       return `Il programma funziona, ma nel codice ${quanti}: in questa fase ne servono almeno ${fase.almenoCommenti}.`;
     }
   }
-  if (!fase.elementiInAlto) return null;
+  if (!fase.elementiInAlto) return senzaCercare(fase.prove ?? [], js);
   const ricerche = ricercheGetElementById(js);
 
   const conti = new Map<string, number>();

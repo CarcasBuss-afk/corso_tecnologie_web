@@ -25,13 +25,53 @@ const SCRITTURA_IF: [RegExp, string][] = [
   [/\bif\s*\([^)\n]*\)\s*;?\s*else\b/, "fra le tonde dell'if e l'else mancano le graffe con dentro le istruzioni."],
 ];
 
-/** Per un errore di sintassi: la riga e che cosa c'è di sbagliato, se è uno degli errori tipici di if / else. */
-export function indizioSintassi(js: string, errore: string): string | null {
-  if (!/SyntaxError/.test(errore) || !/Unexpected token/.test(errore)) return null;
+/** Un = solo dentro le tonde di un if (assegna, non confronta), o => al posto di >=: dove, e che cosa. */
+export function indizioConfronto(js: string): string | null {
   const codice = spogliaConRighe(js);
-  for (const [re, frase] of SCRITTURA_IF) {
-    const m = codice.match(re);
-    if (m && m.index !== undefined) return `Riga ${rigaDi(codice, m.index)}: ${frase}`;
+  const re = /\bif\s*\(([^)\n]*)\)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(codice))) {
+    const riga = rigaDi(codice, m.index);
+    if (/=>/.test(m[1])) return `Riga ${riga}: nell'if hai scritto =>, ma «maggiore o uguale» si scrive >=.`;
+    if (/(?<![=!<>])=(?![=>])/.test(m[1])) return `Riga ${riga}: nelle tonde dell'if c'è un = solo, che assegna invece di confrontare. Per confrontare si usa ===.`;
+  }
+  return null;
+}
+
+/** Per un errore di sintassi: la riga e che cosa c'è di sbagliato, se è uno degli errori di scrittura tipici. */
+export function indizioSintassi(js: string, errore: string): string | null {
+  if (!/SyntaxError/.test(errore)) return null;
+  const codice = spogliaConRighe(js);
+  if (/Unexpected token/.test(errore)) {
+    for (const [re, frase] of SCRITTURA_IF) {
+      const m = codice.match(re);
+      if (m && m.index !== undefined) return `Riga ${rigaDi(codice, m.index)}: ${frase}`;
+    }
+    const minore = codice.match(/=</);
+    if (minore && minore.index !== undefined) return `Riga ${rigaDi(codice, minore.index)}: «minore o uguale» si scrive <=, con il minore davanti.`;
+  }
+  if (/Invalid or unexpected token/.test(errore)) {
+    const per = codice.match(/[×÷]/);
+    if (per && per.index !== undefined) {
+      return `Riga ${rigaDi(codice, per.index)}: ${per[0] === '×' ? 'la moltiplicazione si scrive con * (asterisco), non con ×' : 'la divisione si scrive con / (barra), non con ÷'}.`;
+    }
+  }
+  if (/Invalid left-hand side in assignment/.test(errore)) return indizioConfronto(js);
+  return null;
+}
+
+/** I nomi che il corso usa dopo il punto: scritti con le maiuscole sbagliate non danno errore, ma non fanno niente. */
+const PROPRIETA_DEL_CORSO = ['innerHTML', 'textContent', 'value', 'style', 'color', 'backgroundColor', 'fontSize', 'classList'];
+
+/** Per un controllo che trova la pagina com'era: una proprietà scritta con le maiuscole sbagliate (innerHtml). */
+export function indizioProprieta(js: string): string | null {
+  const codice = spogliaConRighe(js);
+  const re = /\.([A-Za-z]+)\s*=(?!=)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(codice))) {
+    const scritto = m[1];
+    const giusto = PROPRIETA_DEL_CORSO.find((p) => p.toLowerCase() === scritto.toLowerCase() && p !== scritto);
+    if (giusto) return `Riga ${rigaDi(codice, m.index)}: hai scritto «${scritto}», ma si scrive «${giusto}». JavaScript distingue maiuscole e minuscole, e un nome sbagliato qui non dà errore: semplicemente non fa niente.`;
   }
   return null;
 }

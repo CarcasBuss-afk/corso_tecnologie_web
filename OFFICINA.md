@@ -104,8 +104,14 @@ tabellone, dalla fase della `const` in poi).
 
 Quando la prova fallisce in un modo in cui la pagina da sola dice poco, il messaggio prende un
 **indizio dal testo del codice** (`motore/indizi.ts`): la riga e l'errore per `else (…)`,
-`if {` ed `elseif`, il nome italiano di un colore (`"verde"`) assegnato a uno stile. Non sono
-regole: si guardano solo a prova già fallita.
+`if {` ed `elseif`, il nome italiano di un colore (`"verde"`) assegnato a uno stile, `=>` al
+posto di `>=`, un `=` solo nell'`if`, `innerHtml`, `×` al posto di `*`. Non sono regole: si
+guardano solo a prova già fallita. Anche `messaggi.ts` dà un nome all'errore quando cambia un
+numero solo: la trappola del `+` (30039 al posto di 339), il segno al contrario, `NaN`.
+
+In ogni fase, anche senza `elementiInAlto`, un elemento usato con il solo nome dell'id
+(`totale.innerHTML = …` senza `getElementById` e senza variabile) ferma la consegna: il browser
+lo lascia fare, il corso no.
 
 Ogni consegna con la pagina giusta lascia una riga nel **registro del giudice** del lavoro
 (`giudice` in `LavoroDoc`, le ultime 60): OK, NO con il motivo, CONTROLLO (fermata dai conti

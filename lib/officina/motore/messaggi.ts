@@ -46,13 +46,39 @@ function nomeElemento(c: { di: string }, e: EsitoControllo, forma: 0 | 1): strin
 
 /* ------------------------------------------------------------- confronti di testo */
 
-const senzaPunteggiatura = (s: string) => s.replace(/[.,;:!?'"«»()\-]/g, '').replace(/\s+/g, ' ').trim();
+const senzaPunteggiatura = (s: string) => s.replace(/-(?=\d)/g, '−').replace(/[.,;:!?'"«»()\-]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Che cosa distingue due testi quasi uguali, se è una cosa sola: è il dettaglio che si perde. */
 function differenza(attuale: string, atteso: string): string {
   if (attuale.toLowerCase() === atteso.toLowerCase()) return 'Attento alle maiuscole e minuscole: ';
   if (attuale.replace(/\s+/g, '') === atteso.replace(/\s+/g, '')) return 'Controlla gli spazi: ';
   if (senzaPunteggiatura(attuale) === senzaPunteggiatura(atteso)) return 'Controlla la punteggiatura: ';
+  return '';
+}
+
+/**
+ * Quando il testo è giusto e cambia un numero solo: la trappola del + (300 e 39 attaccati in
+ * 30039 invece di sommati in 339), il segno al contrario, NaN e undefined. È l'errore fatto,
+ * detto con il suo nome: il numero sbagliato da solo non lo dice.
+ */
+function sulNumero(attuale: string, atteso: string): string {
+  if (/\bNaN\b/.test(attuale) && !/\bNaN\b/.test(atteso)) return ' NaN vuol dire «non è un numero»: un conto è stato fatto con qualcosa che un numero non è.';
+  if (/\bundefined\b/.test(attuale) && !/\bundefined\b/.test(atteso)) return " «undefined» vuol dire che lì c'è qualcosa che non esiste: una variabile senza valore, o una proprietà chiesta alla cosa sbagliata.";
+  const NUMERO = /-?\d+(?:\.\d+)?/g;
+  const a = attuale.match(NUMERO) ?? [];
+  const e = atteso.match(NUMERO) ?? [];
+  if (a.length !== e.length || attuale.replace(NUMERO, '#') !== atteso.replace(NUMERO, '#')) return '';
+  const diversi = a.map((_, i) => i).filter((i) => a[i] !== e[i]);
+  if (diversi.length !== 1) return '';
+  const x = a[diversi[0]];
+  const giusto = Number(e[diversi[0]]);
+  if (giusto !== 0 && Number(x) === -giusto) return ' Il numero è giusto ma con il segno meno: la sottrazione è fatta al contrario.';
+  if (!/^\d+$/.test(x)) return '';
+  for (let i = 1; i < x.length; i++) {
+    if (Number(x.slice(0, i)) + Number(x.slice(i)) === giusto) {
+      return ` Il + ha attaccato ${x.slice(0, i)} e ${x.slice(i)} uno dopo l'altro, come due testi, invece di sommarli.`;
+    }
+  }
   return '';
 }
 
@@ -145,7 +171,7 @@ export function messaggioControllo(c: Controllo, e: EsitoControllo): string {
         if (c.uguale === '') return `${el} dice ${v(attuale)}, invece deve essere ${vuoto(e)}.`;
         if (attuale === '') return `${el} è ${vuoto(e)}, invece deve dire ${v(c.uguale)}.`;
         const d = differenza(attuale, c.uguale);
-        return `${d}${d ? nomeElemento(c, e, 0) : el} dice ${v(attuale)}, invece deve dire ${v(c.uguale)}.`;
+        return `${d}${d ? nomeElemento(c, e, 0) : el} dice ${v(attuale)}, invece deve dire ${v(c.uguale)}.${d ? '' : sulNumero(attuale, c.uguale)}`;
       }
       const atteso = c.contiene ?? '';
       if (attuale === '') return `${el} è ${vuoto(e)}, ma dentro ci deve essere ${v(atteso)}.`;
@@ -195,6 +221,10 @@ export function messaggioErrore(errore: string, p: Pick<EsitoProva, 'idMancanti'
   if (mancante === undefined || !ERRORE_NULL.test(errore)) return traduciErroreJs(errore);
   const originale = `(${errore.replace(/^Uncaught\s+/i, '').trim()})`;
   const ids = p.idPagina ?? [];
+  // getElementById(numero), senza virgolette: il browser passa l'elemento stesso, non il suo nome.
+  if (/^\[object /.test(mancante)) {
+    return `A getElementById hai dato un nome senza virgolette: l'id va scritto fra virgolette, come un testo. ${originale}`;
+  }
   if (mancante.startsWith('#') && ids.includes(mancante.slice(1))) {
     return `getElementById cerca ${v(mancante)}, ma l'id nella pagina è ${v(mancante.slice(1))}, senza il #. ${originale}`;
   }
