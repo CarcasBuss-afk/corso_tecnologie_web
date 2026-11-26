@@ -108,6 +108,10 @@ Quando la prova fallisce in un modo in cui la pagina da sola dice poco, il messa
 posto di `>=`, un `=` solo nell'`if`, `innerHtml`, `×` al posto di `*`. Non sono regole: si
 guardano solo a prova già fallita. Anche `messaggi.ts` dà un nome all'errore quando cambia un
 numero solo: la trappola del `+` (30039 al posto di 339), il segno al contrario, `NaN`.
+Per gli operatori logici: la variabile non ripetuta dopo `&&` o `||`, le parole (`e`, `and`,
+`oppure`, `not`) al posto dei simboli, `| |` staccato, i tre puntini copiati dalla consegna; e,
+fra gli errori che non danno errore, due confronti in fila (`10 <= ora <= 22`), il confronto a
+metà (`eta < 13 || 65`), `!ora >= 17`, `"false"` fra virgolette.
 
 In ogni fase, anche senza `elementiInAlto`, un elemento usato con il solo nome dell'id
 (`totale.innerHTML = …` senza `getElementById` e senza variabile) ferma la consegna: il browser

@@ -5,7 +5,7 @@
  * sceglie la correzione: il messaggio lo dice, altrimenti l'allievo li scrive nel codice.
  * Modulo puro: lo usano il browser e il server. */
 import { traduciErroreJs } from './erroriJs';
-import { indizioColore, indizioConfronto, indizioProprieta, indizioSintassi } from './indizi';
+import { indizioColore, indizioConfronto, indizioLogica, indizioProprieta, indizioSintassi } from './indizi';
 import { messaggioControllo, messaggioErrore } from './messaggi';
 import { eControllo, type Controllo, type EsitoControllo, type EsitoProva, type Prova, type Valutazione } from './tipi';
 
@@ -39,7 +39,7 @@ export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | nu
   const colore = js && collegato && !p.controlli[i].mancante && c.controlla === 'stile' && /color/i.test(c.proprieta) ? indizioColore(js) : null;
   if (colore) return `${messaggio} ${colore}`;
   // La pagina non è come deve: se nel codice c'è un errore di quelli che non danno errore, lo si dice.
-  const muto = js && collegato && !p.controlli[i].mancante ? (indizioConfronto(js) ?? indizioProprieta(js)) : null;
+  const muto = js && collegato && !p.controlli[i].mancante ? (indizioConfronto(js) ?? indizioLogica(js) ?? indizioProprieta(js)) : null;
   return muto ? `${messaggio} ${muto}` : messaggio;
 }
 
@@ -65,6 +65,17 @@ function fraseValori(esito: EsitoProva, prova: Prova): string {
   });
   const attesi = dati.filter((d) => /\p{L}/u.test(d.valore) && atteso.includes(d.valore));
   if (attesi.length === 0) return '';
+  // Solo se la pagina dice la frase giusta con un altro valore al posto di quello della prova:
+  // se la frase è un'altra, l'errore è altrove e il valore non c'entra.
+  const pezzi = attesi.reduce((parti, d) => parti.flatMap((t) => t.split(d.valore)), [atteso]);
+  const attuale = fallito.attuale ?? '';
+  let da = 0;
+  for (const pezzo of pezzi) {
+    const qui = attuale.indexOf(pezzo, da);
+    if (qui === -1) return '';
+    da = qui + pezzo.length;
+  }
+  if (!attuale.startsWith(pezzi[0]) || !attuale.endsWith(pezzi[pezzi.length - 1])) return '';
 
   const nomi = attesi.map((d) => `«${d.valore}»`);
   const daPrompt = attesi.every((d) => d.daPrompt);

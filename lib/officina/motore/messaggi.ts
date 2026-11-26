@@ -62,6 +62,7 @@ function differenza(attuale: string, atteso: string): string {
  * detto con il suo nome: il numero sbagliato da solo non lo dice.
  */
 function sulNumero(attuale: string, atteso: string): string {
+  if (/\[object HTML\w*Element\]/.test(attuale)) return ' Quel «[object …]» è un elemento intero della pagina messo nel testo: per avere quello che c\'è scritto in una casella serve .value.';
   if (/\bNaN\b/.test(attuale) && !/\bNaN\b/.test(atteso)) return ' NaN vuol dire «non è un numero»: un conto è stato fatto con qualcosa che un numero non è.';
   if (/\bundefined\b/.test(attuale) && !/\bundefined\b/.test(atteso)) return " «undefined» vuol dire che lì c'è qualcosa che non esiste: una variabile senza valore, o una proprietà chiesta alla cosa sbagliata.";
   const NUMERO = /-?\d+(?:\.\d+)?/g;

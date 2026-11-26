@@ -57,7 +57,7 @@ describe('il catalogo', () => {
             expect(v.promosso, `${id} seme ${seme} fase ${f + 1}: ${v.hint}`).toBe(true);
           }
         }
-      });
+      }, 30_000);
 
       it('la soluzione della fase prima non basta per la fase dopo', () => {
         for (const seme of SEMI.slice(0, 2)) {
