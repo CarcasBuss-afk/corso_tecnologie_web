@@ -6,6 +6,7 @@ import Exercise from '@/components/didattica/Exercise';
 import JavaScriptDemo from '@/components/didattica/JavaScriptDemo';
 import Challenge from '@/components/didattica/Challenge';
 import AllenatiOfficina from '@/components/didattica/AllenatiOfficina';
+import VideoLezione from '@/components/didattica/VideoLezione';
 
 export default function Lezione6DecisioniQuiz() {
   const lezioni = getLezioniByModuloSlug('modulo-4-javascript');
@@ -271,6 +272,8 @@ if (risposta === 8) {
           Con <code className="bg-gray-100 px-2 py-1 rounded text-blue-600">else</code> (&quot;altrimenti&quot;) diciamo a JavaScript
           cosa fare <strong>in tutti gli altri casi</strong>.
         </p>
+
+        <VideoLezione lezioneSlug="lezione-6-decisioni-quiz" />
 
         <div className="bg-gradient-to-r from-green-500 to-red-500 text-white p-6 rounded-lg mb-6">
           <h3 className="text-xl font-bold mb-3 text-white">📘 Due Strade, Se ne Prende Sempre Una</h3>

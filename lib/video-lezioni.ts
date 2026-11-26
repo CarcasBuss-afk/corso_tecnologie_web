@@ -66,6 +66,11 @@ export const VIDEO_LEZIONI: Record<string, VideoDellaLezione> = {
     lezione: 'lezione-5-cambiare-stili',
     driveId: '13BZl4XGy_Te0O85uxWY5k_WhQtOhvv0H',
   },
+  'lezione-6-decisioni-quiz': {
+    titolo: 'Se, altrimenti',
+    lezione: 'lezione-6-decisioni-quiz',
+    driveId: '1p1kTkYaeJAhrZCYmxXbCoxuU1jDkYYOd',
+  },
 };
 
 /** L'id HTML del riquadro di un video, per arrivarci con un link (…/lezione#video-<chiave>). */
