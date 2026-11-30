@@ -39,6 +39,11 @@ function definisciTema(monaco: Monaco) {
   });
 }
 
+/** L'ultimo testo copiato dentro la pagina del compito: l'unico che si può incollare nell'editor. Sta fuori dal componente perché i pannelli (JS, HTML, CSS) sono editor diversi. */
+let copiato = '';
+/** Per il confronto: a capo uniformi, senza spazi e righe vuote ai bordi (Monaco aggiunge un a capo quando copia la riga intera). */
+const pulito = (t: string) => t.replace(/\r\n?/g, '\n').trim();
+
 interface Props {
   linguaggio: 'javascript' | 'html' | 'css';
   valore: string;
@@ -61,11 +66,8 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
     definisciTema(monaco);
     monaco.editor.setTheme(TEMA);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => consegna.current?.());
-    // Niente copia e incolla (vedi sotto): i tasti dell'incolla non fanno niente, e nemmeno
-    // l'elenco dei comandi di Monaco (F1), che ha un suo «Incolla».
-    for (const tasti of [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, monaco.KeyMod.Shift | monaco.KeyCode.Insert, monaco.KeyCode.F1]) {
-      editor.addCommand(tasti, () => avvisa());
-    }
+    // L'elenco dei comandi di Monaco (F1) ha un suo «Incolla» che salterebbe il controllo qui sotto.
+    editor.addCommand(monaco.KeyCode.F1, () => {});
     // Niente controlli di tipo: gli allievi scrivono JavaScript semplice, i sottolineati rossi di TypeScript confonderebbero.
     monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false });
     if (!soloLettura) editor.focus();
@@ -75,9 +77,11 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
     editorRef.current?.updateOptions({ readOnly: soloLettura || !attivo });
   }, [soloLettura, attivo]);
 
-  /* Niente copia, taglia, incolla né testo trascinato dentro: il codice si scrive a mano. Gli
-   * eventi si fermano qui, in cattura, prima che arrivino a Monaco. Non è una cassaforte (chi
-   * sa usare gli strumenti del browser la aggira): toglie la scorciatoia. */
+  /* Si incolla solo quello che è stato copiato da questa pagina: un id dall'HTML, un testo dalla
+   * consegna, un pezzo del proprio codice. Il testo che arriva da fuori (un'altra scheda, una
+   * chat) non entra, e nemmeno quello trascinato dentro. Ogni copia fatta nella pagina si
+   * ricorda (`copiato`); l'incolla passa solo se gli appunti contengono proprio quel testo.
+   * Non è una cassaforte (chi sa usare gli strumenti del browser la aggira): toglie la scorciatoia. */
   const scatolaRef = useRef<HTMLDivElement | null>(null);
   const [avviso, setAvviso] = useState(false);
   const spegni = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -94,10 +98,29 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
       e.stopPropagation();
       if (e.type !== 'dragover') avvisa();
     };
-    const eventi = ['copy', 'cut', 'paste', 'drop', 'dragover'];
-    for (const tipo of eventi) scatola.addEventListener(tipo, ferma, true);
+    // Una copia in qualunque punto della pagina: nell'editor il testo è la selezione di Monaco
+    // (senza selezione Monaco copia la riga intera), fuori è la selezione del browser.
+    const ricorda = (e: Event) => {
+      const editor = editorRef.current;
+      const modello = editor?.getModel();
+      if (editor && modello && e.target instanceof Node && scatola.contains(e.target)) {
+        const pezzi = (editor.getSelections() ?? []).map((s) => (s.isEmpty() ? modello.getLineContent(s.startLineNumber) : modello.getValueInRange(s)));
+        copiato = pulito(pezzi.join('\n'));
+      } else {
+        copiato = pulito(document.getSelection()?.toString() ?? '');
+      }
+    };
+    const incolla = (e: Event) => {
+      const testo = pulito((e as ClipboardEvent).clipboardData?.getData('text/plain') ?? '');
+      if (testo === '' || testo !== copiato) ferma(e);
+    };
+    for (const tipo of ['copy', 'cut']) document.addEventListener(tipo, ricorda, true);
+    scatola.addEventListener('paste', incolla, true);
+    for (const tipo of ['drop', 'dragover']) scatola.addEventListener(tipo, ferma, true);
     return () => {
-      for (const tipo of eventi) scatola.removeEventListener(tipo, ferma, true);
+      for (const tipo of ['copy', 'cut']) document.removeEventListener(tipo, ricorda, true);
+      scatola.removeEventListener('paste', incolla, true);
+      for (const tipo of ['drop', 'dragover']) scatola.removeEventListener(tipo, ferma, true);
       if (spegni.current) clearTimeout(spegni.current);
     };
   }, [avvisa]);
@@ -106,7 +129,7 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
     <div ref={scatolaRef} className="relative overflow-hidden rounded-xl border border-(--color-bordo)" style={{ height: altezza }}>
       {avviso && (
         <p role="status" className="absolute right-3 bottom-3 z-10 rounded-lg border border-(--color-giallo)/50 bg-black/90 px-3 py-1.5 text-sm text-(--color-giallo)">
-          Qui il copia e incolla è spento: il codice si scrive a mano.
+          Qui puoi incollare solo quello che copi da questa pagina: il resto si scrive a mano.
         </p>
       )}
       <Editor
@@ -139,7 +162,7 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
           formatOnType: true,
           renderWhitespace: 'none',
           domReadOnly: soloLettura,
-          // Il menu del tasto destro ha «Copia» e «Incolla»; il testo non si trascina.
+          // Il menu del tasto destro ha un «Incolla» che salterebbe il controllo; il testo non si trascina.
           contextmenu: false,
           dragAndDrop: false,
           dropIntoEditor: { enabled: false },
