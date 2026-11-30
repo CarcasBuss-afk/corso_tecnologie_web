@@ -5,7 +5,7 @@
  * sceglie la correzione: il messaggio lo dice, altrimenti l'allievo li scrive nel codice.
  * Modulo puro: lo usano il browser e il server. */
 import { traduciErroreJs } from './erroriJs';
-import { indizioColore, indizioConfronto, indizioLogica, indizioProprieta, indizioSintassi } from './indizi';
+import { indizioColore, indizioConfronto, indizioErrore, indizioFunzioni, indizioLogica, indizioProprieta, indizioSenzaNumber, indizioSintassi } from './indizi';
 import { messaggioControllo, messaggioErrore } from './messaggi';
 import { eControllo, type Controllo, type EsitoControllo, type EsitoProva, type Prova, type Valutazione } from './tipi';
 
@@ -20,12 +20,25 @@ export function hintControllo(c: EsitoControllo): string {
 /** I controlli di una prova, nell'ordine: gli esiti dei controlli sono allineati a questi. */
 const controlliDi = (prova: Prova): Controllo[] => prova.passi.filter(eControllo);
 
+/**
+ * Il testo è quello giusto ma con i numeri sbagliati: forse una casella dei numeri è letta senza
+ * Number(). Si guardano le caselle in cui questa prova ha scritto un numero.
+ */
+function senzaNumber(esito: EsitoControllo, c: Controllo, prova: Prova, js: string): string | null {
+  if (c.controlla !== 'testo' || c.uguale === undefined) return null;
+  const NUMERO = /-?\d+(?:\.\d+)?/g;
+  const attuale = esito.attuale ?? '';
+  if (attuale === c.uguale || attuale.replace(NUMERO, '#') !== c.uguale.replace(NUMERO, '#')) return null;
+  const id = prova.passi.flatMap((p) => (!eControllo(p) && p.fai === 'scrivi' && /^-?\d/.test(p.valore) && /^#[\w-]+$/.test(p.in) ? [p.in.slice(1)] : []));
+  return indizioSenzaNumber(js, [...new Set(id)]);
+}
+
 /** L'hint di una prova fallita: prima gli errori della pagina, poi il primo controllo che non passa. */
 export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | null {
   if (p.tempoScaduto) return 'La pagina non risponde più: c\'è un ciclo che non finisce mai.';
   if (p.errori.length > 0) {
     // Con il codice dell'allievo si dà l'indizio che la pagina da sola non dà (indizi.ts).
-    const indizio = js ? indizioSintassi(js, p.errori[0]) : null;
+    const indizio = js ? (indizioSintassi(js, p.errori[0]) ?? indizioErrore(js, p.errori[0])) : null;
     if (indizio) return `${indizio} (${p.errori[0].replace(/^Uncaught\s+/i, '').trim()})`;
     return messaggioErrore(p.errori[0], p);
   }
@@ -39,7 +52,7 @@ export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | nu
   const colore = js && collegato && !p.controlli[i].mancante && c.controlla === 'stile' && /color/i.test(c.proprieta) ? indizioColore(js) : null;
   if (colore) return `${messaggio} ${colore}`;
   // La pagina non è come deve: se nel codice c'è un errore di quelli che non danno errore, lo si dice.
-  const muto = js && collegato && !p.controlli[i].mancante ? (indizioConfronto(js) ?? indizioLogica(js) ?? indizioProprieta(js)) : null;
+  const muto = js && collegato && !p.controlli[i].mancante ? (indizioConfronto(js) ?? indizioLogica(js) ?? indizioFunzioni(js) ?? indizioProprieta(js) ?? senzaNumber(p.controlli[i], c, prova, js)) : null;
   return muto ? `${messaggio} ${muto}` : messaggio;
 }
 

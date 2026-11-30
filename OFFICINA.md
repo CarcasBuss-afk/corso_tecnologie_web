@@ -112,6 +112,10 @@ Per gli operatori logici: la variabile non ripetuta dopo `&&` o `||`, le parole 
 `oppure`, `not`) al posto dei simboli, `| |` staccato, i tre puntini copiati dalla consegna; e,
 fra gli errori che non danno errore, due confronti in fila (`10 <= ora <= 22`), il confronto a
 metà (`eta < 13 || 65`), `!ora >= 17`, `"false"` fra virgolette.
+Per le funzioni: il `return` che manca o le righe scritte dopo, la funzione senza tonde o con
+le tonde vuote, la funzione di calcolo collegata al pulsante, due funzioni con lo stesso nome,
+la variabile chiamata come la funzione, la variabile usata fuori dalla funzione in cui è
+dichiarata, la casella dei numeri letta senza `Number()`.
 
 In ogni fase, anche senza `elementiInAlto`, un elemento usato con il solo nome dell'id
 (`totale.innerHTML = …` senza `getElementById` e senza variabile) ferma la consegna: il browser

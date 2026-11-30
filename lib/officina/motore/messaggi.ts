@@ -139,7 +139,15 @@ function messaggioConsole(c: Extract<Controllo, { controlla: 'console' }>, righe
   }
   const simile = righe.find((r) => primaParola(r) !== '' && primaParola(r) === primaParola(atteso));
   if (simile) return `Nella console c'è ${v(simile)}, invece ci vuole ${v(atteso)}.`;
-  return `Nella console manca la riga ${v(atteso)}.`;
+  // Che cosa c'è al posto della riga attesa: undefined e NaN dicono già molto dell'errore.
+  const viste = righe.slice(0, 3).map((r) => v(r.length > 40 ? `${r.slice(0, 40)}…` : r));
+  const cosa = `${viste.join(', ')}${righe.length > 3 ? ' e altre righe' : ''}`;
+  const perche = righe.includes('undefined')
+    ? ' «undefined» vuol dire che la funzione chiamata non ha restituito niente: controlla il return.'
+    : righe.includes('NaN')
+      ? ' NaN vuol dire «non è un numero»: un conto è stato fatto con qualcosa che un numero non è.'
+      : '';
+  return `Nella console c'è ${cosa}, ma manca la riga ${v(atteso)}.${perche}`;
 }
 
 /* ----------------------------------------------------------------- i clic */

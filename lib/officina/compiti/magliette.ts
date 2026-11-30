@@ -160,7 +160,7 @@ document.getElementById("btnDividi").addEventListener("click", dividiSpesa);`;
         ],
       },
       {
-        consegna: `La spedizione costa ${spedizione} €, ma è gratis quando la merce (magliette più nomi) arriva a ${soglia} € o più.\n1. Scrivi la funzione \`spedizione(merce)\`. Dentro c'è un if: se \`merce >= ${soglia}\` restituisce \`0\`, altrimenti (else) restituisce \`${spedizione}\`. Un \`return\` nelle graffe dell'if e uno in quelle dell'else.\n2. In Calcola metti la merce in una variabile. Il totale diventa la merce più \`spedizione(merce)\`.\n3. Nel paragrafo della spedizione (id \`spedizione\`) scrivi \`Spedizione: ${spedizione} €\`, oppure \`Spedizione gratis\` quando \`spedizione(merce)\` vale 0.`,
+        consegna: `La spedizione costa ${spedizione} €, ma è gratis quando la merce (magliette più nomi) arriva a ${soglia} € o più.\n1. Scrivi la funzione \`spedizione(merce)\`. Dentro c'è un if: se \`merce >= ${soglia}\` restituisce \`0\`, altrimenti (else) restituisce \`${spedizione}\`. Un \`return\` nelle graffe dell'if e uno in quelle dell'else.\n2. In Calcola metti la merce in una variabile. Il totale diventa la merce più \`spedizione(merce)\`. Attento ai nomi: \`spedizione\` è il nome della funzione, quindi una variabile non può chiamarsi \`spedizione\`.\n3. Nel paragrafo della spedizione (id \`spedizione\`) scrivi \`Spedizione: ${spedizione} €\`, oppure \`Spedizione gratis\` quando \`spedizione(merce)\` vale 0.`,
         regola: `${REGOLE.treGesti} ${REGOLE.funzioneConReturn} ${REGOLE.datiDalleCaselle} La spedizione la decide la funzione spedizione, con un if e un return per ogni caso.`,
         prove: [
           {

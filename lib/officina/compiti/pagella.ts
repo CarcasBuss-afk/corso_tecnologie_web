@@ -142,7 +142,7 @@ ${LEGGI}
     pannelli: ['js'],
     fasi: [
       {
-        consegna: `Questa è una sfida: la consegna dice che cosa deve fare ogni funzione, il codice lo trovi tu.\n1. Una funzione \`media\` con **tre parametri**, i tre voti, che restituisce la loro media con \`return\`.\n2. Il pulsante **Calcola la media** (id \`btnMedia\`) legge le tre caselle (id \`voto1\`, \`voto2\`, \`voto3\`) e scrive nel paragrafo (id \`media\`) \`Media: M\`, con M calcolata da \`media\`.\nSe la media ha la virgola, per esempio 7.333333333333333, va bene così.`,
+        consegna: `Questa è una sfida: la consegna dice che cosa deve fare ogni funzione, il codice lo trovi tu.\n1. Una funzione \`media\` con **tre parametri**, i tre voti, che restituisce la loro media con \`return\`.\n2. Il pulsante **Calcola la media** (id \`btnMedia\`) legge le tre caselle (id \`voto1\`, \`voto2\`, \`voto3\`) e scrive nel paragrafo (id \`media\`) \`Media: M\`, con M calcolata da \`media\`.\nAttento ai nomi: \`media\` è il nome della funzione, quindi una variabile non può chiamarsi \`media\`. Se metti il risultato in una variabile, chiamala in un altro modo, per esempio \`m\`.\nSe la media ha la virgola, per esempio 7.333333333333333, va bene così.`,
         regola: `${REGOLE.treGesti} ${REGOLE.funzioneConReturn} ${REGOLE.datiDalleCaselle}`,
         prove: [
           provaMedia(buono, 'La funzione media riceve i tre voti e restituisce la somma divisa per 3: la somma va fra parentesi, se no si divide solo l\'ultimo voto.'),
@@ -175,6 +175,17 @@ ${LEGGI}
           provaNonValido([buono[0], '', buono[2]], 'Una casella vuota, con Number(), diventa 0: non è valido.'),
           provaGiudizio(buono, 'Con tre voti validi, media e giudizio come prima.'),
           provaGiudizio([10, 10, 10], 'Il 10 è un voto valido: il confronto con 10 è «minore o uguale».'),
+          {
+            nome: `${nomeVoti(buono)}, poi ${nomeVoti([11, buono[1], buono[2]])}`,
+            passi: [
+              ...scriviVoti(buono),
+              calcola,
+              ...scriviVoti([11, buono[1], buono[2]]),
+              calcola,
+              testo('media', 'Voto non valido', 'Dice «Voto non valido»', 'Al secondo calcolo un voto non è valido: il paragrafo della media lo deve dire.'),
+              testo('giudizio', '', 'Il giudizio di prima è sparito', 'Il giudizio del calcolo di prima è rimasto scritto: quando un voto non è valido, il paragrafo del giudizio va svuotato con un testo vuoto "".'),
+            ],
+          },
         ],
       },
       {
@@ -192,12 +203,14 @@ ${LEGGI}
       },
       {
         consegna: `L'ultimo pulsante, **Quanto mi serve?** (id \`btnServe\`), guarda avanti: con una quarta verifica, che voto serve per arrivare alla media scritta nella casella (id \`obiettivo\`)?\n1. Una funzione \`votoCheServe\` con due parametri, **la somma dei tre voti** e la media voluta, che restituisce il voto da prendere: la media voluta per 4, meno la somma.\n2. Il pulsante legge i tre voti e la media voluta, e scrive nel paragrafo (id \`serve\`) uno di tre testi:\n- \`Ti serve almeno V\`, con V il voto restituito da \`votoCheServe\`;\n- \`Non basta un voto solo\`, se V è più di 10;\n- \`Ce la fai con qualsiasi voto\`, se V è meno di 1.`,
-        regola: `${REGOLE.treGesti} ${REGOLE.funzioneConReturn} ${REGOLE.datiDalleCaselle} Il voto che serve lo restituisce la funzione votoCheServe; i tre testi li sceglie un if con else if.`,
+        regola: `${REGOLE.treGesti} ${REGOLE.funzioneConReturn} ${REGOLE.datiDalleCaselle} Il voto che serve lo restituisce la funzione votoCheServe, come numero: non restituisce i testi. I tre testi li sceglie un if con else if.`,
         prove: [
           provaServe(buono, 7, 'votoCheServe riceve la somma dei tre voti e la media voluta, e restituisce media voluta * 4 meno la somma.'),
           provaServe(seiPieno, 7, 'Arrivare al 7 partendo da tre 6: (6 + 6 + 6 + 10) / 4 = 7.'),
           provaServe(insufficiente, 7, 'Se il voto che serve è più di 10, il paragrafo dice «Non basta un voto solo».'),
           provaServe(ottimo, 6, 'Se il voto che serve è meno di 1, il paragrafo dice «Ce la fai con qualsiasi voto».'),
+          provaServe([8, 8, 7], 6, 'Qui serve proprio 1, che è un voto vero: «Ce la fai con qualsiasi voto» vale solo sotto l\'1, cioè con voto < 1 e non voto <= 1.'),
+          provaServe(ottoPieno, 6, 'Qui il conto dà 0, che non è un voto: è meno di 1, quindi «Ce la fai con qualsiasi voto». Il confronto è voto < 1, non voto < 0.'),
           provaGiudizio(buono, 'Calcola la media deve continuare a funzionare.'),
         ],
       },

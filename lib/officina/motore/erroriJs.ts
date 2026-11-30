@@ -53,7 +53,7 @@ export function traduciErroreJs(messaggio: string): string {
     // La riga è quella dove JavaScript si è fermato: l'errore è lì o poco sopra.
     const r = m.match(RIGA);
     const dove = r ? `Riga ${r[1]}. ` : '';
-    if (/missing \) after argument list/.test(m)) return `${dove}Manca una parentesi tonda che chiude ) dopo gli argomenti di una funzione. ${originale}`;
+    if (/missing \) after argument list/.test(m)) return `${dove}Manca una parentesi tonda che chiude ) dopo gli argomenti di una funzione, oppure manca la virgola fra due valori dentro le tonde. ${originale}`;
     if (/Invalid or unexpected token/.test(m)) return `${dove}C'è un carattere che JavaScript non capisce: una virgoletta non chiusa, un apostrofo nel testo, un simbolo di troppo. ${originale}`;
     if (/Unexpected (?:string|number|template string)/.test(m)) return `${dove}Due pezzi attaccati senza niente in mezzo: fra un testo e una variabile ci vuole il +. ${originale}`;
     if (/Unexpected identifier/.test(m)) return `${dove}Due parole attaccate senza il simbolo che le lega: controlla punti, parentesi e virgolette nella riga. ${originale}`;
