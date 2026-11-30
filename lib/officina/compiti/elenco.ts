@@ -107,6 +107,9 @@ export const titoloCompito = (id: CompitoId) => TITOLI[id].titolo;
 
 export const lezioneCompito = (id: CompitoId) => TITOLI[id].lezione;
 
+/** Le lezioni che hanno compiti, nell'ordine del percorso: quelle che il docente può sbloccare a una classe. */
+export const LEZIONI_PERCORSO: string[] = [...new Set(ELENCO_COMPITI.map(lezioneCompito))];
+
 export const livelloDi = (id: CompitoId) => TITOLI[id].livello;
 
 /** La sfida si può saltare: non blocca il compito dopo e non entra nella media. */

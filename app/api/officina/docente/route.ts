@@ -1,6 +1,6 @@
 /* Le azioni del docente: classi e allievi, e gli sfondi festivi del sito. Il resto è monitoraggio (onSnapshot). */
 import { handlerDocente } from '@/lib/officina/docenteAuth';
-import { apriClasse, chiudiClasse, creaClasse, rimuoviAllievo } from '@/lib/officina/docenteService';
+import { apriClasse, chiudiClasse, creaClasse, rimuoviAllievo, sbloccaLezione } from '@/lib/officina/docenteService';
 import { ApiError } from '@/lib/officina/http';
 import { accendiSfondo, caricaSfondo, elencoSfondi, eliminaSfondo } from '@/lib/sfondi/store';
 
@@ -16,6 +16,8 @@ export const POST = handlerDocente(async (body, docente) => {
       return chiudiClasse(body);
     case 'apriClasse':
       return apriClasse(body);
+    case 'sbloccaLezione':
+      return sbloccaLezione(body);
     case 'rimuoviAllievo':
       return rimuoviAllievo(body);
     case 'sfondi':

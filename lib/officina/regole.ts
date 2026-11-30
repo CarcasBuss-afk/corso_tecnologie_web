@@ -2,7 +2,7 @@
  * non è una gara, ogni allievo percorre da solo lo stesso elenco di compiti, uno sbloccato
  * alla volta; il voto c'è solo a compito finito: 10 meno un punto a domanda al tutor, mai
  * sotto 5. Modulo puro: niente Firestore, niente Next. */
-import { eFacoltativo, ELENCO_COMPITI, fasiDi, type CompitoId } from './compiti/elenco';
+import { eFacoltativo, ELENCO_COMPITI, fasiDi, lezioneCompito, type CompitoId } from './compiti/elenco';
 
 /** Il voto parte da qui e scende di uno a domanda al tutor. */
 export const VOTO_MASSIMO = 10;
@@ -43,7 +43,8 @@ export function semeDelGiro(uid: string, compito: string, giro: number, variante
   return semeDa(`${uid}|${compito}|ripasso${giro}${variante ? `.${variante}` : ''}`);
 }
 
-export type ProgressoCompito = { fasi: number; consigli: number };
+/** `anticipato`: il lavoro è cominciato su un compito aperto solo perché il docente aveva sbloccato la lezione. */
+export type ProgressoCompito = { fasi: number; consigli: number; anticipato?: boolean };
 
 export type StatoCompito = 'finito' | 'in-corso' | 'da-cominciare' | 'bloccato';
 
@@ -54,6 +55,8 @@ export type VoceCompito = {
   consigli: number;
   /** Solo a compito finito. */
   voto: number | null;
+  /** Aperto solo perché il docente ha sbloccato la lezione: per la sua strada l'allievo non ci è ancora arrivato. */
+  anticipato: boolean;
 };
 
 /**
@@ -62,17 +65,33 @@ export type VoceCompito = {
  * compito dopo e non blocca niente. Un compito già aperto non si blocca più, e nemmeno quelli
  * prima di lui: se nel percorso entra un compito nuovo prima (i facili delle lezioni), chi era
  * già più avanti non perde il lavoro, ma per andare oltre deve finire anche quelli.
+ *
+ * Il docente può sbloccare una lezione (`lezioniSbloccate`: quelle della classe più quelle del
+ * singolo allievo): si apre anche a chi non ci è arrivato. Dentro la lezione sbloccata la regola
+ * è quella di sempre: prima il facile, finito quello il normale, finito il normale la sfida.
+ * Sono compiti anticipati: non aprono né quelli delle lezioni prima né quelli della lezione dopo,
+ * e il lavoro cominciato così porta il segno `anticipato`, perché resti aperto (e non apra
+ * altro) anche quando il docente toglie lo sblocco.
  */
-export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>): VoceCompito[] {
-  const ultimoAperto = PERCORSO.findLastIndex((id) => lavori[id] !== undefined);
+export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>, lezioniSbloccate: readonly string[] = []): VoceCompito[] {
+  const ultimoAperto = PERCORSO.findLastIndex((id) => lavori[id] !== undefined && !lavori[id]?.anticipato);
   let obbligatorioFinito = true;
+  /** Le lezioni sbloccate in cui c'è già un obbligatorio non finito: lì i compiti dopo aspettano. */
+  const lezioniFerme = new Set<string>();
   return PERCORSO.map((id, i) => {
     const l = lavori[id] ?? { fasi: 0, consigli: 0 };
     const finito = l.fasi >= fasiDi(id);
-    const aperto = obbligatorioFinito || i <= ultimoAperto;
+    const lezione = lezioneCompito(id);
+    const perStrada = obbligatorioFinito || i <= ultimoAperto;
+    const sbloccato = lezioniSbloccate.includes(lezione) && !lezioniFerme.has(lezione);
+    const anticipato = !perStrada && (l.anticipato === true || sbloccato);
+    const aperto = perStrada || anticipato;
     const stato: StatoCompito = finito ? 'finito' : !aperto ? 'bloccato' : l.fasi > 0 ? 'in-corso' : 'da-cominciare';
-    if (!eFacoltativo(id)) obbligatorioFinito &&= finito;
-    return { id, stato, fasi: l.fasi, consigli: l.consigli, voto: finito ? votoSeFinisce(l.consigli) : null };
+    if (!eFacoltativo(id)) {
+      obbligatorioFinito &&= finito;
+      if (!finito) lezioniFerme.add(lezione);
+    }
+    return { id, stato, fasi: l.fasi, consigli: l.consigli, voto: finito ? votoSeFinisce(l.consigli) : null, anticipato };
   });
 }
 

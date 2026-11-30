@@ -11,7 +11,7 @@ import { useDocente } from '@/components/officina/useDocente';
 import { getClientDb } from '@/lib/firebaseClient';
 import { chiamaDocente, messaggioErrore } from '@/lib/officina/client';
 import { ALLIEVI, CLASSI } from '@/lib/officina/nomiCollezioni';
-import { fasiDi } from '@/lib/officina/compiti/elenco';
+import { fasiDi, LEZIONI_PERCORSO } from '@/lib/officina/compiti/elenco';
 import type { VoceCompito } from '@/lib/officina/regole';
 import {
   chiamaIlProf,
@@ -28,7 +28,7 @@ import {
   type RigaRiepilogo,
 } from '@/lib/officina/tabella';
 
-type ClasseDati = { nome: string; chiusa: boolean };
+type ClasseDati = { nome: string; chiusa: boolean; lezioniSbloccate: string[] };
 
 /** Le due viste della classe: il riepilogo per allievo o la tabella con tutti i compiti. */
 type Vista = 'riepilogo' | 'compiti';
@@ -61,6 +61,7 @@ function lavoroDa(grezzo: Record<string, unknown>): LavoroVisto {
       at: data(s.at),
     })),
     ripasso: ripassoDa(grezzo.ripasso),
+    anticipato: grezzo.anticipato === true,
   };
 }
 
@@ -118,6 +119,8 @@ export function Classe({ classeId }: { classeId: string }) {
   const [errore, setErrore] = useState('');
   const [aperta, setAperta] = useState<{ uid: string; compitoId: string } | null>(null);
   const [vista, setVista] = useState<Vista>('compiti');
+  /** A chi si sbloccano le lezioni: '' è tutta la classe, altrimenti l'uid di un allievo. */
+  const [perChi, setPerChi] = useState('');
 
   // La vista scelta resta per la prossima volta, su questo browser.
   useEffect(() => {
@@ -142,7 +145,7 @@ export function Classe({ classeId }: { classeId: string }) {
           setErrore('Classe inesistente');
           return;
         }
-        setClasse({ nome: d.nome, chiusa: Boolean(d.chiusa) });
+        setClasse({ nome: d.nome, chiusa: Boolean(d.chiusa), lezioniSbloccate: Array.isArray(d.lezioniSbloccate) ? d.lezioniSbloccate : [] });
       },
       (e) => setErrore(`Lettura della classe non riuscita: ${e.message}`),
     );
@@ -160,6 +163,7 @@ export function Classe({ classeId }: { classeId: string }) {
               uid: d.id,
               nome: a.nome ?? '?',
               email: a.email ?? '',
+              lezioniSbloccate: Array.isArray(a.lezioniSbloccate) ? (a.lezioniSbloccate as string[]) : [],
               lavori: Object.fromEntries(Object.entries((a.lavori ?? {}) as Record<string, Record<string, unknown>>).map(([k, v]) => [k, lavoroDa(v)])),
             };
           }),
@@ -180,13 +184,16 @@ export function Classe({ classeId }: { classeId: string }) {
     [classeId],
   );
 
-  const righe = useMemo(() => tabellaClasse(allievi), [allievi]);
-  const riepilogo = useMemo(() => riepilogoClasse(allievi), [allievi]);
+  const sbloccate = classe?.lezioniSbloccate;
+  const righe = useMemo(() => tabellaClasse(allievi, sbloccate), [allievi, sbloccate]);
+  const riepilogo = useMemo(() => riepilogoClasse(allievi, sbloccate), [allievi, sbloccate]);
   const fermi = useMemo(() => daAiutare(righe), [righe]);
 
   if (stato !== 'ok') return <Accesso ruolo="docente" stato={stato} messaggio={messaggio} accediGoogle={accediGoogle} accediProva={accediProva} esci={esci} />;
   if (!classe) return <main className="p-8 text-(--color-testo-tenue)">{errore || 'Un attimo…'}</main>;
 
+  const allievoScelto = perChi ? allievi.find((a) => a.uid === perChi) : undefined;
+  const conSblocchi = allievi.filter((a) => a.lezioniSbloccate?.length).length;
   const dettaglio = aperta ? allievi.find((a) => a.uid === aperta.uid) : undefined;
   const compitoAperto = aperta ? TITOLI_PERCORSO.find((c) => c.id === aperta.compitoId) : undefined;
 
@@ -215,6 +222,48 @@ export function Classe({ classeId }: { classeId: string }) {
           ? 'A Officina chiusa gli allievi vedono i compiti e il loro codice ma non consegnano e non parlano col tutor: niente compiti fatti dall’IA a casa. Riaprila all’inizio della lezione.'
           : 'A fine lezione chiudi l’Officina: gli allievi non potranno consegnare né chiedere al tutor fino alla prossima volta. Il lavoro resta salvato.'}
       </p>
+
+      <details className="rounded-xl border border-(--color-bordo) bg-(--color-fondo-card) p-3">
+        <summary className="cursor-pointer font-bold">
+          🔓 Lezioni sbloccate
+          <span className="ml-2 text-sm font-normal text-(--color-testo-tenue)">
+            {classe.lezioniSbloccate.length} alla classe · {conSblocchi} {conSblocchi === 1 ? 'allievo' : 'allievi'} con sblocchi suoi
+          </span>
+        </summary>
+        <p className="mt-2 text-sm text-(--color-testo-tenue)">
+          Con la spunta, quella lezione si apre anche a chi non ci è ancora arrivato: prima il compito facile, finito quello il normale, poi la sfida. Il resto del percorso non cambia: i compiti delle lezioni prima restano da fare in ordine. Se togli la spunta, chi ha già cominciato un compito lo tiene aperto.
+        </p>
+        <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          Sblocca a
+          <select aria-label="a chi sbloccare" value={allievoScelto ? perChi : ''} onChange={(e) => setPerChi(e.target.value)} className="rounded border border-(--color-bordo) bg-(--color-fondo) px-2 py-1 text-(--color-testo)">
+            <option value="">tutta la classe</option>
+            {righe.map((r) => (
+              <option key={r.uid} value={r.uid}>
+                {r.nome}
+                {allievi.find((a) => a.uid === r.uid)?.lezioniSbloccate?.length ? ' 🔓' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
+          {LEZIONI_PERCORSO.map((lezione) => {
+            const dellaClasse = classe.lezioniSbloccate.includes(lezione);
+            // Per il singolo allievo, la lezione già sbloccata alla classe è aperta comunque.
+            const ferma = Boolean(allievoScelto) && dellaClasse;
+            return (
+              <label key={lezione} className={`flex items-center gap-2 text-sm ${ferma ? 'text-(--color-testo-tenue)' : ''}`} title={ferma ? 'Già sbloccata a tutta la classe' : undefined}>
+                <input
+                  type="checkbox"
+                  disabled={ferma}
+                  checked={dellaClasse || Boolean(allievoScelto?.lezioniSbloccate?.includes(lezione))}
+                  onChange={(e) => void azione('sbloccaLezione', { lezione, sbloccata: e.target.checked, ...(allievoScelto ? { uid: allievoScelto.uid } : {}) })}
+                />
+                {lezione}
+              </label>
+            );
+          })}
+        </div>
+      </details>
 
       {errore && (
         <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200">
@@ -457,9 +506,10 @@ function Riepilogo({
 function Cella({ v }: { v: VoceCompito }) {
   if (v.stato === 'bloccato') return <span className="text-(--color-testo-tenue)">🔒</span>;
   // Fermo sulla prima fase con il tutor già usato: si vede anche se nessuna fase è finita.
-  if (v.stato === 'da-cominciare' && v.consigli === 0) return <span className="text-(--color-testo-tenue)">—</span>;
+  if (v.stato === 'da-cominciare' && v.consigli === 0) return <span className="text-(--color-testo-tenue)">{v.anticipato ? <span title="Aperto per lo sblocco della lezione">🔓</span> : '—'}</span>;
   return (
     <span className="flex items-baseline gap-2">
+      {v.anticipato && <span title="Cominciato per lo sblocco della lezione, prima di arrivarci">🔓</span>}
       <span className="font-mono text-sm text-(--color-testo-tenue)">
         {v.fasi}/{fasiDi(v.id)}
       </span>

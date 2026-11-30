@@ -52,6 +52,32 @@ describe('il percorso', () => {
     expect(dopo[iCampanello + 3].stato).toBe('bloccato');
   });
 
+  it('la lezione sbloccata dal docente apre il suo facile, poi il normale, poi la sfida', () => {
+    const L9 = 'Modulo 4 · Lezione 9';
+    const della9 = ['raddoppiatore', 'magliette', 'pagella'];
+    const aperti = (lavori: Parameters<typeof percorsoDi>[0]) => percorsoDi(lavori, [L9]).filter((v) => v.stato !== 'bloccato').map((v) => v.id);
+    const fatto = (id: (typeof PERCORSO)[number]) => ({ fasi: fasiDi(id), consigli: 0, anticipato: true });
+    expect(percorsoDi({}, [L9]).find((v) => v.id === 'raddoppiatore')).toMatchObject({ stato: 'da-cominciare', anticipato: true });
+    expect(aperti({})).toEqual([PERCORSO[0], 'raddoppiatore']);
+    expect(aperti({ raddoppiatore: { fasi: 1, consigli: 0, anticipato: true } })).toEqual([PERCORSO[0], 'raddoppiatore']);
+    expect(aperti({ raddoppiatore: fatto('raddoppiatore') })).toEqual([PERCORSO[0], 'raddoppiatore', 'magliette']);
+    expect(aperti({ raddoppiatore: fatto('raddoppiatore'), magliette: fatto('magliette') })).toEqual([PERCORSO[0], ...della9]);
+    // Chi ci è arrivato per la sua strada non è un anticipato.
+    const tutti = Object.fromEntries(PERCORSO.filter((id) => !della9.includes(id)).map((id) => [id, { fasi: fasiDi(id), consigli: 0 }]));
+    expect(percorsoDi(tutti, [L9]).find((v) => v.id === 'raddoppiatore')).toMatchObject({ stato: 'da-cominciare', anticipato: false });
+  });
+
+  it('il lavoro anticipato non apre i compiti prima, e resta aperto se il docente toglie lo sblocco', () => {
+    const lavori = { magliette: { fasi: 2, consigli: 0, anticipato: true } };
+    const senza = percorsoDi(lavori);
+    expect(senza.find((v) => v.id === 'magliette')).toMatchObject({ stato: 'in-corso', anticipato: true });
+    expect(senza.filter((v) => v.stato !== 'bloccato').map((v) => v.id)).toEqual([PERCORSO[0], 'magliette']);
+    // Finito in anticipo: il voto c'è, ma il compito dopo non si apre.
+    const finito = percorsoDi({ raddoppiatore: { fasi: fasiDi('raddoppiatore'), consigli: 1, anticipato: true } });
+    expect(finito.find((v) => v.id === 'raddoppiatore')).toMatchObject({ stato: 'finito', voto: 9 });
+    expect(finito.find((v) => v.id === 'magliette')?.stato).toBe('bloccato');
+  });
+
   it('le sfide non entrano nella media: ognuna finita dà mezzo punto di bonus, fino a 10', () => {
     const [s1, s2] = PERCORSO.filter((id) => eFacoltativo(id));
     expect(mediaVoti([{ id: PERCORSO[0], voto: 10 }, { id: s1, voto: 5 }])).toBe(10);

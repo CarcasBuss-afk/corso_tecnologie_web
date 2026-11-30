@@ -17,9 +17,11 @@ export type LavoroVisto = {
   giudice: Array<{ fase: number; esito: string; motivo: string; at: Date | null }>;
   /** L'ultimo giro in cui l'allievo ha rifatto il compito per esercizio (senza voto); null se non l'ha mai rifatto. */
   ripasso: { giro: number; fasi: number; errori: number; consigli: number; ultimoAt: Date | null } | null;
+  /** Cominciato su un compito aperto solo per lo sblocco della lezione. */
+  anticipato?: boolean;
 };
 
-export type AllievoVisto = { uid: string; nome: string; email: string; lavori: Record<string, LavoroVisto> };
+export type AllievoVisto = { uid: string; nome: string; email: string; lavori: Record<string, LavoroVisto>; /** Le lezioni sbloccate solo a lui. */ lezioniSbloccate?: string[] };
 
 export type RigaTabella = { uid: string; nome: string; email: string; voci: VoceCompito[]; media: number | null; bonus: number };
 
@@ -30,11 +32,11 @@ export const TITOLI_PERCORSO = PERCORSO.map((id) => ({ id, titolo: titoloCompito
 export const SEZIONI_PERCORSO = SEZIONI.filter((s) => s.compiti.length > 0).map((s) => ({ id: s.id, titolo: s.titolo, compiti: s.compiti.length }));
 
 /** Una riga per allievo, in ordine alfabetico, con il percorso e la media. */
-export function tabellaClasse(allievi: AllievoVisto[]): RigaTabella[] {
+export function tabellaClasse(allievi: AllievoVisto[], lezioniSbloccate: readonly string[] = []): RigaTabella[] {
   return [...allievi]
     .sort((a, b) => a.nome.localeCompare(b.nome, 'it'))
     .map((a) => {
-      const voci = percorsoDi(a.lavori ?? {});
+      const voci = percorsoDi(a.lavori ?? {}, [...lezioniSbloccate, ...(a.lezioniSbloccate ?? [])]);
       return { uid: a.uid, nome: a.nome, email: a.email, voci, media: mediaConBonus(voci), bonus: bonusSfide(voci) };
     });
 }
@@ -63,8 +65,8 @@ export type RigaRiepilogo = {
 };
 
 /** Il riepilogo della classe: per ogni allievo quanti compiti ha finito, dove sta lavorando, quanto ha chiesto al tutor. In ordine alfabetico. */
-export function riepilogoClasse(allievi: AllievoVisto[]): RigaRiepilogo[] {
-  return tabellaClasse(allievi).map((r) => {
+export function riepilogoClasse(allievi: AllievoVisto[], lezioniSbloccate: readonly string[] = []): RigaRiepilogo[] {
+  return tabellaClasse(allievi, lezioniSbloccate).map((r) => {
     const lavori = allievi.find((a) => a.uid === r.uid)?.lavori ?? {};
     const finiti = r.voci.filter((v) => v.stato === 'finito');
     const date = Object.values(lavori)

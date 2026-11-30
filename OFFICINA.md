@@ -12,6 +12,15 @@ feste (13 novembre, §6). Le Lezioni 10 (altri eventi) e 11 (classi CSS) del man
 ancora compiti: vedi §7. Prima versione costruita il 23 ottobre con sei compiti, provata con gli
 emulatori Firebase.
 
+**Lezioni sbloccate (30 novembre).** Nella pagina della classe il docente può sbloccare una
+lezione a tutta la classe o a un solo allievo (`lezioniSbloccate` sul documento della classe o
+dell'allievo, azione `sbloccaLezione`, con `uid` per il singolo): la lezione si apre anche a chi
+non ci è arrivato, con l'etichetta «🔓 aperto dal prof». Dentro la lezione vale la regola di
+sempre: il facile, finito quello il normale, finito il normale la sfida. Il resto del percorso
+non cambia: i compiti delle lezioni prima restano in ordine e la lezione dopo non si apre. Il lavoro cominciato così porta il segno `anticipato`: resta
+aperto anche se il docente toglie lo sblocco, e non conta come «già più avanti» (`percorsoDi` in
+`regole.ts`). Voto e media contano come sempre.
+
 ## 1. Le decisioni prese con il docente (23 ottobre 2026)
 
 1. **Solo l'Officina, niente gara**, per ora. Stesso stile grafico dell'Officina del Giro

@@ -3,7 +3,7 @@
  * laboratorio, con i suggerimenti di JavaScript e un tema scuro. Monaco arriva da CDN
  * (jsdelivr) al primo uso: niente worker da impacchettare. */
 import { Editor, type OnMount } from '@monaco-editor/react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type * as MonacoNs from 'monaco-editor';
 
 type Monaco = typeof MonacoNs;
@@ -61,6 +61,11 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
     definisciTema(monaco);
     monaco.editor.setTheme(TEMA);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => consegna.current?.());
+    // Niente copia e incolla (vedi sotto): i tasti dell'incolla non fanno niente, e nemmeno
+    // l'elenco dei comandi di Monaco (F1), che ha un suo «Incolla».
+    for (const tasti of [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, monaco.KeyMod.Shift | monaco.KeyCode.Insert, monaco.KeyCode.F1]) {
+      editor.addCommand(tasti, () => avvisa());
+    }
     // Niente controlli di tipo: gli allievi scrivono JavaScript semplice, i sottolineati rossi di TypeScript confonderebbero.
     monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false });
     if (!soloLettura) editor.focus();
@@ -70,8 +75,40 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
     editorRef.current?.updateOptions({ readOnly: soloLettura || !attivo });
   }, [soloLettura, attivo]);
 
+  /* Niente copia, taglia, incolla né testo trascinato dentro: il codice si scrive a mano. Gli
+   * eventi si fermano qui, in cattura, prima che arrivino a Monaco. Non è una cassaforte (chi
+   * sa usare gli strumenti del browser la aggira): toglie la scorciatoia. */
+  const scatolaRef = useRef<HTMLDivElement | null>(null);
+  const [avviso, setAvviso] = useState(false);
+  const spegni = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const avvisa = useCallback(() => {
+    setAvviso(true);
+    if (spegni.current) clearTimeout(spegni.current);
+    spegni.current = setTimeout(() => setAvviso(false), 3000);
+  }, []);
+  useEffect(() => {
+    const scatola = scatolaRef.current;
+    if (!scatola) return;
+    const ferma = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.type !== 'dragover') avvisa();
+    };
+    const eventi = ['copy', 'cut', 'paste', 'drop', 'dragover'];
+    for (const tipo of eventi) scatola.addEventListener(tipo, ferma, true);
+    return () => {
+      for (const tipo of eventi) scatola.removeEventListener(tipo, ferma, true);
+      if (spegni.current) clearTimeout(spegni.current);
+    };
+  }, [avvisa]);
+
   return (
-    <div className="overflow-hidden rounded-xl border border-(--color-bordo)" style={{ height: altezza }}>
+    <div ref={scatolaRef} className="relative overflow-hidden rounded-xl border border-(--color-bordo)" style={{ height: altezza }}>
+      {avviso && (
+        <p role="status" className="absolute right-3 bottom-3 z-10 rounded-lg border border-(--color-giallo)/50 bg-black/90 px-3 py-1.5 text-sm text-(--color-giallo)">
+          Qui il copia e incolla è spento: il codice si scrive a mano.
+        </p>
+      )}
       <Editor
         height="100%"
         language={linguaggio}
@@ -102,6 +139,10 @@ export default function EditorCodice({ linguaggio, valore, onChange, soloLettura
           formatOnType: true,
           renderWhitespace: 'none',
           domReadOnly: soloLettura,
+          // Il menu del tasto destro ha «Copia» e «Incolla»; il testo non si trascina.
+          contextmenu: false,
+          dragAndDrop: false,
+          dropIntoEditor: { enabled: false },
         }}
       />
     </div>

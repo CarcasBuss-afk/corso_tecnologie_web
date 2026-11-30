@@ -19,6 +19,8 @@ export type ClasseDoc = {
   docenteEmail: string;
   createdAt: Timestamp;
   chiusa: boolean;
+  /** Le lezioni (come in TITOLI: «Modulo 4 · Lezione 9») sbloccate dal docente a tutta la classe. Manca finché non ne sblocca una. */
+  lezioniSbloccate?: string[];
 };
 
 /** Una domanda al tutor e la sua risposta. */
@@ -36,6 +38,8 @@ export type ScambioDoc = {
 export type LavoroDoc = LavoroBase & {
   /** Il compito rifatto per esercizio dopo averlo finito: l'ultimo giro, finito o in corso. Manca finché l'allievo non preme «Rifallo». */
   ripasso?: RipassoDoc;
+  /** Cominciato quando il compito era aperto solo per lo sblocco della lezione (regole.ts, percorsoDi). */
+  anticipato?: boolean;
 };
 
 /**
@@ -86,6 +90,8 @@ export type AllievoDoc = {
   email: string;
   entratoAt: Timestamp;
   lavori: Record<string, LavoroDoc>;
+  /** Le lezioni sbloccate dal docente solo a questo allievo: si sommano a quelle della classe. */
+  lezioniSbloccate?: string[];
 };
 
 export type AppartenenzaDoc = {

@@ -69,6 +69,8 @@ export type CompitoInElenco = {
   livello: Livello;
   /** Finito e rifatto per esercizio, con il ripasso non ancora in fondo. */
   ripassoInCorso: boolean;
+  /** Aperto perché il prof ha sbloccato la lezione, prima che l'allievo ci arrivasse. */
+  anticipato: boolean;
 };
 
 export type SezionePercorso = { id: string; titolo: string; compiti: string[] };

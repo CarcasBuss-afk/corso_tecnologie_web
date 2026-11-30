@@ -132,6 +132,11 @@ function VoceCompito({ k, numero, classeId }: { k: CompitoInElenco; numero: numb
         </span>
         <EtichettaLivello livello={k.livello} />
         {k.esame && <span className="rounded bg-(--color-giallo)/20 px-1.5 py-0.5 text-xs text-(--color-giallo)">esame</span>}
+        {k.anticipato && k.stato !== 'finito' && (
+          <span className="rounded bg-(--color-verde)/15 px-1.5 py-0.5 text-xs text-(--color-verde)" title="Il prof ti ha aperto questa lezione: puoi farla anche se non hai finito i compiti prima">
+            🔓 aperto dal prof
+          </span>
+        )}
       </span>
       <Stato k={k} />
     </>

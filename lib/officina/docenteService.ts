@@ -5,6 +5,7 @@
 import 'server-only';
 import { FieldValue } from 'firebase-admin/firestore';
 import { getDb } from '@/lib/firebaseAdmin';
+import { LEZIONI_PERCORSO } from './compiti/elenco';
 import type { Docente } from './docenteAuth';
 import { ApiError, testo } from './http';
 import { allieviRef, appartenenzeRef, classiRef } from './store';
@@ -33,6 +34,23 @@ async function impostaChiusa(body: Record<string, unknown>, chiusa: boolean) {
 export const chiudiClasse = (body: Record<string, unknown>) => impostaChiusa(body, true);
 /** Si ricomincia: tutto riprende da dove era. */
 export const apriClasse = (body: Record<string, unknown>) => impostaChiusa(body, false);
+
+/**
+ * Sbloccare una lezione a tutta la classe, o a un solo allievo (con `uid`): si apre anche a chi
+ * non ci è ancora arrivato (regole.ts, percorsoDi). Togliere lo sblocco non chiude i compiti già
+ * cominciati.
+ */
+export async function sbloccaLezione(body: Record<string, unknown>) {
+  const classeId = idClasse(body);
+  const uid = testo(body.uid, 128);
+  const ref = uid ? allieviRef(classeId).doc(uid) : classiRef().doc(classeId);
+  const lezione = testo(body.lezione, 80);
+  if (!LEZIONI_PERCORSO.includes(lezione)) throw new ApiError(400, 'INVALID_BODY', 'Lezione inesistente');
+  if (typeof body.sbloccata !== 'boolean') throw new ApiError(400, 'INVALID_BODY', 'Manca se la lezione va sbloccata o no');
+  if (!(await ref.get()).exists) throw new ApiError(404, 'CLASSE_NON_TROVATA', uid ? 'Allievo inesistente in questa classe' : 'Classe inesistente');
+  await ref.update({ lezioniSbloccate: body.sbloccata ? FieldValue.arrayUnion(lezione) : FieldValue.arrayRemove(lezione) });
+  return { ok: true, lezione, sbloccata: body.sbloccata };
+}
 
 export async function rimuoviAllievo(body: Record<string, unknown>) {
   const classeId = idClasse(body);

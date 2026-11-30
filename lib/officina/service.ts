@@ -99,9 +99,13 @@ async function contesto(body: Record<string, unknown>, utente: Utente, tx?: Fire
 
 
 /** Il compito richiesto, se è nel percorso e sbloccato per questo allievo. */
-function compitoAperto(allievo: AllievoDoc, compitoId: string) {
+/** Le lezioni che il docente ha sbloccato a questo allievo: quelle della classe più le sue. */
+const sbloccatePer = ({ allievo, classe }: Contesto) => [...(classe.lezioniSbloccate ?? []), ...(allievo.lezioniSbloccate ?? [])];
+
+function compitoAperto(ctx: Contesto, compitoId: string) {
+  const { allievo } = ctx;
   if (!eCompito(compitoId)) throw new ApiError(404, 'COMPITO_NON_TROVATO', 'Compito inesistente');
-  const voce = percorsoDi(allievo.lavori ?? {}).find((v) => v.id === compitoId);
+  const voce = percorsoDi(allievo.lavori ?? {}, sbloccatePer(ctx)).find((v) => v.id === compitoId);
   if (!voce) throw new ApiError(404, 'COMPITO_NON_TROVATO', 'Compito inesistente');
   if (voce.stato === 'bloccato') throw new ApiError(403, 'BLOCCATO', 'Questo compito si sblocca quando finisci i compiti prima');
   return { id: compitoId, voce, lavoro: allievo.lavori?.[compitoId] ?? lavoroVuoto() };
@@ -143,7 +147,7 @@ function fasePubblica(fase: Fase, indice: number) {
 export async function compiti(body: Record<string, unknown>, utente: Utente) {
   const ctx = await contesto(body, utente);
   const lavori = ctx.allievo.lavori ?? {};
-  const voci = percorsoDi(lavori);
+  const voci = percorsoDi(lavori, sbloccatePer(ctx));
   return {
     classe: { id: ctx.classeId, nome: ctx.classe.nome, chiusa: ctx.classe.chiusa },
     compiti: voci.map((v) => ({
@@ -178,7 +182,7 @@ function codiceDaCui(lavoro: LavoroDoc | RipassoDoc, compito: Compito): string {
  */
 export async function compito(body: Record<string, unknown>, utente: Utente) {
   const ctx = await contesto(body, utente);
-  const { id, voce, lavoro } = compitoAperto(ctx.allievo, testo(body.compitoId, 64));
+  const { id, voce, lavoro } = compitoAperto(ctx, testo(body.compitoId, 64));
   const giro = giroDi(utente.uid, id, lavoro, voce.stato === 'finito');
   const { tentativo: t, compito: c, finito } = giro;
   const fase = !finito ? c.fasi[t.fasi] : undefined;
@@ -218,7 +222,7 @@ export async function rifai(body: Record<string, unknown>, utente: Utente) {
   return getDb().runTransaction(async (tx) => {
     const ctx = await contesto(body, utente, tx);
     if (ctx.classe.chiusa) throw new ApiError(403, 'CLASSE_CHIUSA', "L'Officina è chiusa: il prof la riapre alla prossima lezione");
-    const { id, voce, lavoro } = compitoAperto(ctx.allievo, testo(body.compitoId, 64));
+    const { id, voce, lavoro } = compitoAperto(ctx, testo(body.compitoId, 64));
     if (voce.stato !== 'finito') throw new ApiError(403, 'NON_FINITO', 'Prima finisci il compito: dopo puoi rifarlo per esercitarti');
     const r = lavoro.ripasso;
     if (r && r.fasi < fasiDi(id)) throw new ApiError(409, 'RIPASSO_IN_CORSO', 'Stai già rifacendo questo compito: ricarica la pagina');
@@ -275,14 +279,16 @@ function intero(v: unknown): number {
 /** Controlli comuni a consegna e tutor: classe aperta, compito sbloccato, giro (primo o ripasso) non finito. */
 function lavoroInCorso(ctx: Contesto, body: Record<string, unknown>, uid: string) {
   if (ctx.classe.chiusa) throw new ApiError(403, 'CLASSE_CHIUSA', "L'Officina è chiusa: il prof la riapre alla prossima lezione");
-  const { id, voce, lavoro } = compitoAperto(ctx.allievo, testo(body.compitoId, 64));
+  const { id, voce, lavoro } = compitoAperto(ctx, testo(body.compitoId, 64));
   const giro = giroDi(uid, id, lavoro, voce.stato === 'finito');
   if (giro.finito) throw new ApiError(403, 'FINITO', 'Hai già finito questo compito! Per esercitarti ancora premi «Rifallo»');
   // Il client dice in quale giro crede di essere: se nel frattempo è cambiato, la pagina è vecchia.
   if (body.ripasso !== undefined && (body.ripasso ?? null) !== giro.ripasso) {
     throw new ApiError(409, 'GIRO_CAMBIATO', 'Il compito è cambiato in un’altra finestra: ricarica la pagina');
   }
-  return { id, giro, t: giro.tentativo, compito: giro.compito, fase: giro.compito.fasi[giro.tentativo.fasi] };
+  // Il segno da lasciare sul lavoro se il compito è aperto solo per lo sblocco della lezione (regole.ts).
+  const segno: { anticipato?: true } = voce.anticipato ? { anticipato: true } : {};
+  return { id, giro, t: giro.tentativo, compito: giro.compito, fase: giro.compito.fasi[giro.tentativo.fasi], segno };
 }
 
 /** La fase che l'allievo sta consegnando: i controlli, uguali nei due tempi della consegna. */
@@ -314,7 +320,7 @@ export async function consegna(body: Record<string, unknown>, utente: Utente) {
 
   return getDb().runTransaction(async (tx) => {
     const ctx = await contesto(body, utente, tx);
-    const { id, giro, t, compito: c, f } = faseInConsegna(ctx, body, utente.uid);
+    const { id, giro, t, compito: c, f, segno } = faseInConsegna(ctx, body, utente.uid);
     if (giro.ripasso !== prima.giro.ripasso) {
       throw new ApiError(409, 'GIRO_CAMBIATO', 'Il compito è cambiato in un’altra finestra: ricarica la pagina');
     }
@@ -325,7 +331,7 @@ export async function consegna(body: Record<string, unknown>, utente: Utente) {
       : (t.giudice ?? []);
     const salva = (dati: Partial<LavoroDoc>) => {
       const ora = Timestamp.now();
-      tx.set(ctx.allievoRef, scritturaGiro(id, giro, { ...t, ...dati, giudice, ultimoAt: ora }), { merge: true });
+      tx.set(ctx.allievoRef, scritturaGiro(id, giro, { ...t, ...dati, giudice, ultimoAt: ora, ...segno }), { merge: true });
     };
 
     if (!valutazione.promosso) {
@@ -373,7 +379,7 @@ export async function tutor(body: Record<string, unknown>, utente: Utente) {
   const hintVisto = testo(body.hintVisto, 1000) || null;
 
   const ctx = await contesto(body, utente);
-  const { id, giro, t, compito: c, fase } = lavoroInCorso(ctx, body, utente.uid);
+  const { id, giro, t, compito: c, fase, segno } = lavoroInCorso(ctx, body, utente.uid);
   if (c.scheda.esame) {
     throw new ApiError(403, 'TUTOR_SPENTO', "Nell'esame il tutor è spento: ce la fai da solo. Gli hint automatici restano");
   }
@@ -421,7 +427,7 @@ export async function tutor(body: Record<string, unknown>, utente: Utente) {
     if (!attuale || (giro.ripasso !== null && (attuale as RipassoDoc).giro !== giro.ripasso)) return t.consigli;
     const costo = gratis ? 0 : 1;
     const scambio = { fase: t.fasi, domanda, risposta, ...(gratis ? { gratis } : {}), at: Timestamp.now() };
-    const aggiornato = { ...attuale, bozza: codice || attuale.bozza, consigli: attuale.consigli + costo, tutor: [...(attuale.tutor ?? []), scambio] };
+    const aggiornato = { ...attuale, bozza: codice || attuale.bozza, consigli: attuale.consigli + costo, tutor: [...(attuale.tutor ?? []), scambio], ...segno };
     tx.set(ctx.allievoRef, scritturaGiro(id, giro, aggiornato), { merge: true });
     return attuale.consigli + costo;
   });
