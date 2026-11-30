@@ -395,6 +395,13 @@ export const moduli: Modulo[] = [
         durata: "2 ore",
         difficolta: "media",
       },
+      {
+        id: "12",
+        titolo: "Array - Le Liste",
+        slug: "lezione-12-array-liste",
+        durata: "2 ore",
+        difficolta: "media",
+      },
     ],
   },
   {

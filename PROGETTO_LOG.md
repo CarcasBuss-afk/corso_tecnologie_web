@@ -1,15 +1,15 @@
 # LOG PROGETTO CORSO WEB - Manuale Didattico
 
 **Data inizio:** 20 Ottobre 2025
-**Ultimo aggiornamento:** 17 Novembre 2026 - Documentazione e stato del Modulo 4
+**Ultimo aggiornamento:** 23 Novembre 2026 - Lezione 12 JavaScript (Array)
 **Piattaforma:** Next.js 15 + Tailwind CSS 4 + Vercel
 **Target:** Studenti 14 anni - 80 ore annuali
 
 ---
 
-## 📌 STATO ATTUALE DEL PROGETTO (aggiornato al 17 Novembre 2026)
+## 📌 STATO ATTUALE DEL PROGETTO (aggiornato al 23 Novembre 2026)
 
-> Sezione di riepilogo da leggere per prima. I changelog delle sessioni sotto sono lo storico (in ordine non cronologico: la Sessione più recente è la 32, in fondo al file). L'Officina ha un documento suo: `OFFICINA.md`.
+> Sezione di riepilogo da leggere per prima. I changelog delle sessioni sotto sono lo storico (in ordine non cronologico: la Sessione più recente è la 33, in fondo al file). L'Officina ha un documento suo: `OFFICINA.md`.
 
 ### 🌐 Sito
 - **Online:** https://corso-tecnologie-web.vercel.app (deploy automatico da `main`)
@@ -34,7 +34,7 @@
 | 1. HTML | 18 | ✅ Completo |
 | 2. CSS | 14 | ✅ Completo |
 | 3. Progetto Intermedio | 4 | ✅ Completo |
-| 4. JavaScript | 11 di 20 | 🔄 In corso (prossima: **L12 Array - Le Liste**) |
+| 4. JavaScript | 12 di 20 | 🔄 In corso (prossima: **L13 Loop For**) |
 | 5. Progetto Finale | 0 | 📋 Da fare |
 | 6. Strumenti Moderni | 0 | 📋 Da fare |
 
@@ -48,18 +48,19 @@
 | L2 | Pulsanti e Funzioni | ✅ | ✅ 1 | pulsante che saluta / telecomando / pulsantiera del DJ |
 | L3 | Dialoghi e Variabili | ✅ | ✅ 1 | biglietteria del cinema / campanello / citofono |
 | L4 | Cambiare la Pagina | ✅ | ✅ 3 | cartellino del nome / bacheca / tabellone del torneo |
-| L5 | Cambiare Stili e Colori | ✅ | ✅ 1 | semaforo / lampada / tema chiaro e scuro |
+| L5 | Cambiare Stili e Colori | ✅ | ✅ 2 | semaforo / lampada / tema chiaro e scuro |
 | L6 | Decisioni e Quiz | ✅ | — | termometro / porta del club / quiz |
 | L7 | Operatori e Calcolatrice | ✅ | — | convertitore dei tempi / pizzeria / spesa della gita |
 | L8 | Operatori Logici e Validazione | ✅ | — | giostra / modulo d'iscrizione / prenotazione del campo |
 | L9 | Funzioni con Parametri e Return | ✅ | — | macchinetta dei numeri / negozio di magliette / pagella |
 | L10 | Altri Eventi | ✅ | — | — (il motore va esteso: tasti, select, submit) |
 | L11 | Manipolare le Classi CSS | ✅ | — | — |
-| L12 | Array - Le Liste | ⏭️ prossima | | |
-| L13-L20 | for, while, createElement, To-Do List (2), oggetti, array di oggetti, localStorage | 📋 | | |
+| L12 | Array - Le Liste | ✅ | — | — |
+| L13 | Loop For | ⏭️ prossima | | |
+| L14-L20 | while, createElement, To-Do List (2), oggetti, array di oggetti, localStorage | 📋 | | |
 
 - **Video:** ci sono anche quelli delle lezioni 1 e 2 del Modulo 1. Sono su Google Drive, condivisi solo con il dominio della scuola; il docente manda il link e la voce va in `lib/video-lezioni.ts` (la chiave del primo video di una lezione è lo slug, i successivi slug + argomento). Il componente è `VideoLezione` nella pagina della lezione; `/video` li elenca da solo.
-- **Comandi JavaScript Totali Imparati** dopo L11: 23.
+- **Comandi JavaScript Totali Imparati** dopo L12: 27.
 
 ### 📐 Regole da rispettare nelle nuove lezioni
 - **JavaScript:** schema in 3 passi (id nel pulsante → funzione con nome → `addEventListener`), mai `onclick` o JS dentro i tag HTML, id dei pulsanti con prefisso `btn` (caselle, menu e form con un id che dice cosa contengono), script in fondo al `<body>`.
@@ -73,7 +74,7 @@
 ### ⚠️ Questioni aperte
 - Il link "Moduli" dell'header punta a `/moduli`, che non esiste (404): da far puntare a `/manuale#moduli` o creare la pagina. Lo stesso link è in fondo alla L18 HTML.
 - `/favicon.ico` risponde 404 in tutte le pagine.
-- Nessun compito dell'Officina per L10 e L11 (vedi `OFFICINA.md` §7).
+- Nessun compito dell'Officina per L10, L11 e L12 (vedi `OFFICINA.md` §7).
 - Demo "Il Razzo" (L10): la pista larga 360px può uscire dall'anteprima sui telefoni stretti.
 - Lo sfondo di Natale non è ancora caricato in produzione: dalla pagina «🎄 sfondi del sito» o con `npm run carica-sfondo`.
 - Vulnerabilità npm residue che richiedono aggiornamenti major (Next 16, eslint-config-next 16, react-syntax-highlighter 16, puppeteer-core 25).
@@ -7823,13 +7824,13 @@ Eliminare `onclick` dalle lezioni JavaScript e usare un unico schema per collega
 | L9 | Funzioni con Parametri e Return | parametri, `return`, funzioni che chiamano funzioni | ✅ Pubblicata |
 | L10 | Altri Eventi | `input`, `change`, `keydown`, `submit`, `event.preventDefault()` | ✅ Pubblicata |
 | L11 | Manipolare Classi CSS | `classList.add/remove/toggle/contains`, `document.body` | ✅ Pubblicata |
-| L12 | Array - Le Liste | `[]`, `push()`, `length`, `[indice]` | ⏭️ Prossima |
+| L12 | Array - Le Liste | `[]`, `push()`, `length`, `[indice]`, `join()` (aggiunto nella Sessione 33) | ✅ Pubblicata |
 
 #### PARTE 3: PROGETTI COMPLETI
 
 | # | Lezione | Comandi/concetti nuovi | Stato |
 |---|---------|------------------------|-------|
-| L13 | Loop For | `for`, iterare un array | 📋 Da fare |
+| L13 | Loop For | `for`, iterare un array | ⏭️ Prossima |
 | L14 | Loop While | `while`, `do...while` | 📋 Da fare |
 | L15 | Creare Elementi DOM | `createElement`, `appendChild`, `remove` | 📋 Da fare |
 | L16 | MINI-PROGETTO Todo List (Parte 1) | struttura, aggiungere e mostrare | 📋 Da fare |
@@ -8130,4 +8131,128 @@ Il docente carica immagini da `/officina/docente/sfondi` e le accende o spegne; 
 
 ---
 
-**Fine del Progetto Log - Ultimo aggiornamento: 17 Novembre 2026 - Sessione 32**
+## 📅 CHANGELOG SESSIONE 33 (23 Novembre 2026) - LEZIONE 12 ARRAY
+
+### 1. 📝 Nuova Lezione 12: Array - Le Liste
+
+**File:** `app/moduli/modulo-4-javascript/lezione-12-array-liste/page.tsx` (registrata in `lib/moduli.ts`, slug `lezione-12-array-liste`, 2 ore, difficoltà media, gradiente `from-orange-500 to-red-500`).
+
+**Struttura:**
+1. Intro "La Fila di Armadietti": una variabile per ogni giocatore non regge; l'array è una fila di armadietti numerati; le quattro schede `[ ]` / `[0]` / length / push
+2. "Da tante variabili a una lista": prima/dopo con i tre amici; box "Come funziona" (quadre, elementi, virgole, virgolette solo per i testi); liste di testi, di numeri e vuota; box sulla tastiera (AltGr + è, AltGr + +) e sul nome al plurale
+3. "L'indice: si conta da zero": disegno dei tre armadietti con indici 0-1-2; leggere un elemento; demo "Il Podio" (`podio[0]`, `[1]`, `[2]`); cambiare un elemento con `=`; box sull'indice che non esiste (`undefined`, già visto in L9)
+4. `length`: senza parentesi; l'ultimo è a `length - 1`; demo "L'Album delle Vacanze" (variabile `indice` con `++`, ritorno a 0 quando arriva a `foto.length`, "Foto 2 di 4" con `indice + 1`); box: perché `foto.length` e non 4, perché `indice + 1`
+5. `join`: la lista scritta così com'è esce con le virgole attaccate; tre separatori (`", "`, `" - "`, `"<br>"`); join non cambia la lista; demo "I Gusti del Gelato" (senza join e con i tre separatori)
+6. `push`: aggiunge in fondo, length si aggiorna da solo; demo "La Lista della Spesa" (casella + push + `mostraLista()` che ridisegna lista e conto); box: la lista sta fuori dalle funzioni, la funzione che ridisegna si chiama a ogni cambiamento e una volta in fondo allo script
+7. Errori tipici: contare da 1, cercare l'ultimo a `amici[amici.length]`, parentesi sbagliate (`amici(0)`, `amici.length()`, `amici.push["Elena"]`), `amici = amici.push(...)`, lista creata dentro la funzione
+8. Esercizio guidato "Le Cose da Fare": HTML con form, CSS, array `cose` e `mostraLista` (join con `<br>` e length), `aggiungi(event)` sul submit con preventDefault (L10) e push, ultima aggiunta con `cose[cose.length - 1]` e controllo della casella vuota; esperimenti (separatore, pallini con `"• " + cose.join("<br>• ")`, pulsante della prima cosa, `cose[0] = "✅ " + cose[0]`, limite a 6 con else if)
+9. Checklist, sfida "La Playlist" (avanti e indietro con ritorno, push di una canzone, bonus playlist con join), riepilogo (27 comandi), prossimi passi verso L13 ciclo for
+
+**Scelte:**
+- **`join` aggiunto rispetto al piano della Sessione 26** (che prevedeva solo `[]`, `push()`, `length`, `[indice]`): senza il ciclo for, che arriva nella L13, è l'unico modo pulito di mostrare in pagina una lista che cresce.
+- Gli array si dichiarano con `let`, come le altre variabili: niente `const` con push, per non aprire il discorso.
+- Niente `pop`, `indexOf`, `includes`: fuori dal piano.
+- La variabile dell'array ha sempre il nome al plurale; la variabile che sfoglia si chiama `indice`.
+- L'esercizio usa il form con submit (L10), così Invio aggiunge; le demo più semplici usano un pulsante con click.
+- Nessun compito dell'Officina per la L12, per ora.
+
+**Verifica:** Puppeteer su tutte le demo (podio con i tre indici, album fino alla quarta foto e ritorno alla prima, gusti con e senza join, spesa all'apertura e dopo due push con la casella svuotata) e sul codice dei passi dell'esercizio (lista e conto all'apertura, aggiunta con Invio e con il pulsante senza ricaricamento, casella vuota che non aggiunge, ultima aggiunta aggiornata); controllato nel browser che gli errori tipici diano proprio i messaggi scritti nella lezione; righe evidenziate di ogni passo confrontate con le righe nuove; nessun errore JavaScript; pagina senza scroll orizzontale a 390px; `tsc` pulito. `vitest`: due test del catalogo dell'Officina (iscrizione, campo) superano il timeout di 5 secondi quando gira tutta la suite su questa macchina, e passano lanciati da soli; non dipendono dalla lezione.
+
+**Comandi totali dopo L12:** 27 (nuovi: `[ ]` e `[indice]`, `.length`, `.push()`, `.join()`).
+
+### 2. 🔧 Officina: revisione dei compiti della Lezione 6 (24 Novembre 2026)
+
+Gli allievi sono alla Lezione 6. Analisi delle consegne di termometro, porta e quiz, e circa 115 consegne simulate sul correttore vero con tre profili di allievo (bravo, medio, debole), senza giudice IA.
+
+**Falla chiusa** (`motore/struttura.ts`, fasi con `elementiInAlto`): chi cancellava i `getElementById` senza creare le variabili passava, perché il browser dà a ogni elemento un nome uguale al suo id. Ora ogni id toccato dalle prove va cercato una volta, e non sotto le funzioni.
+
+**Messaggi migliorati:**
+- `addEventListener("click", saluta())`: dice che manca la funzione e che il nome va senza tonde (prima parlava del testo sbagliato)
+- nome che non esiste: suggerisce per prima cosa le virgolette
+- `innerHTML` su un numero (due variabili con lo stesso nome): tradotto, con il consiglio dei due nomi
+- variabile dichiarata due volte: dice quale
+- testo che deve essere vuoto: «deve essere vuoto» invece di «deve dire «»»
+- errori di scrittura: numero di riga; per `else (…)`, `if {`, `elseif` la frase precisa (`motore/indizi.ts`)
+- colore in italiano (`"verde"`): dice che i nomi sono in inglese
+
+**Consegne ritoccate** (dati e prove invariati, chi è a metà compito non perde niente):
+- termometro: scheda «da 27 a 33 gradi» al posto di due «in su» sovrapposti
+- porta: id dei pulsanti nelle consegne; fase 3 chiede una nuova funzione, a punti; fase 4 a punti
+- quiz: «elementi in cima al codice» diventa il punto 1 della fase 1; esempio `Punti: 2 su 3` al posto di N; fase 4 avverte del nome `partite` uguale all'id
+
+**Verifica:** `lezione6.test.ts` (12 casi), suite completa 200 test, `tsc` pulito. Il giudice vero, provato a parte, ferma `Number()` dimenticato, `onclick` e il numero fra virgolette.
+
+### 3. 🔧 Officina: revisione dei compiti della Lezione 7 (25 Novembre 2026)
+
+Stesso metodo su convertitore, pizzeria e gita: circa 180 consegne simulate, e i 25 casi che passavano fatti giudicare due volte dal giudice vero.
+
+**Falle chiuse:**
+- elementi usati con il solo nome dell'id (`totale.innerHTML = …`, `btnCalcola.addEventListener(…)`) senza `getElementById`: ora fermati in **tutte** le fasi di tutti i compiti (`senzaCercare` in `motore/struttura.ts`), non solo in quelle con gli elementi in alto
+- pizzeria fase 2: prova nascosta con il totale esattamente alla soglia, quando i prezzi lo permettono (`>` al posto di `>=` passava il correttore)
+
+**Messaggi migliorati:**
+- trappola del `+`: «Il + ha attaccato 300 e 39 uno dopo l'altro, come due testi» (riconosciuta quando il numero sbagliato, spezzato in due, dà come somma quello giusto)
+- `NaN` e `undefined` spiegati; numero giusto con il meno: «la sottrazione è fatta al contrario» (prima: «controlla la punteggiatura»)
+- stesso nome per la casella e per il numero (`let pullman = Number(pullman.value)`): dice di dare due nomi
+- `getElementById(numero)` senza virgolette; nome della funzione fra virgolette in `addEventListener`
+- `innerHtml` e simili, `=>` al posto di `>=`, `=` solo nell'`if`: indizi dal codice con la riga (`motore/indizi.ts`)
+- manca il `+` fra due pezzi; `×` e `÷` al posto di `*` e `/`
+
+**Consegne ritoccate:** pizzeria fasi 1 e 2 a punti numerati; gita fase 1 con l'avviso sui nomi delle variabili; negli esempi della gita i conti in codice con `*` al posto di «×».
+
+**Deciso:** nella gita fase 4 i tre `if` separati restano bocciati dal giudice (la consegna chiede `else if`).
+
+**Verifica:** `lezione7.test.ts` (12 casi, comprese le soluzioni di tutti i 27 compiti con tre semi), suite completa 212 test, `tsc` pulito.
+
+### 4. 🔧 Officina: revisione dei compiti della Lezione 8 (26 Novembre 2026)
+
+Stesso metodo su giostra, iscrizione e campo: circa 215 consegne simulate, e i 44 casi che passavano fatti giudicare due volte dal giudice vero. Giostra e campo erano già solidi.
+
+**Buchi chiusi nell'iscrizione (prove nascoste nuove):**
+- fase 1: un secondo nome (prima «Iscrizione ricevuta, Luca!» scritto a mano passava il correttore)
+- fase 2: l'età minima esatta (entra) e un anno in meno (errore): `eta <= 14` ed `eta < 13` passavano
+- fase 3: età e classe sbagliate insieme, deve vincere il messaggio dell'età (la classe controllata prima passava, e il giudice la promuoveva)
+- fase 4: nome vuoto con Annulla; in più la regola del giudice dice che il `confirm` si chiede solo dentro l'`else` finale (provato: ora lo ferma)
+- fase 5: il rosso controllato su tutti e quattro gli errori, non solo su quello dell'età
+
+**Messaggi migliorati (`motore/indizi.ts`), tutti con la riga:**
+- errori di scrittura: variabile non ripetuta dopo `&&` o `||` (`&& >= 10`), tonde chiuse prima di `&&`, `e` / `and` / `oppure` / `not` al posto dei simboli, `| |` staccato, `!` dietro la variabile, i tre puntini copiati dalla consegna, `else if` senza tonde, `=>` in un `else if`
+- errori muti (`indizioLogica`): due confronti in fila (`10 <= ora <= 22`), confronto a metà (`eta < 13 || 65`), `!` davanti alla variabile invece che al confronto (`!ora >= 17`), `"false"` fra virgolette, confronto con `"Annulla"`
+- `[object HTMLInputElement]` nel testo: dice che manca `.value`
+- la frase «Sara non va scritto nel codice» esce solo se la pagina dice la frase giusta con un altro valore; prima usciva anche per errori che non c'entravano
+
+**Consegne ritoccate:** iscrizione fasi 2-5 con una riga di scopo in testa; campo fase 1 con l'avviso sui nomi (`casellaOra` e `ora`).
+
+**Deciso:** restano bocciate dal giudice le soluzioni che funzionano ma girano attorno all'operatore della fase (condizione capovolta con i rami scambiati, `if (cintura)` al posto di `if (!cintura)`).
+
+**Verifica:** `lezione8.test.ts` (15 casi), suite completa 227 test, `tsc` pulito. Alzato a 30 secondi il limite del test del catalogo sulle soluzioni di riferimento.
+
+### 5. 🔧 Officina: revisione dei compiti della Lezione 9 (30 Novembre 2026)
+
+Stesso metodo su raddoppiatore, magliette e pagella: 220 consegne simulate, e le 65 che passavano fatte giudicare due volte dal giudice vero. Raddoppiatore e magliette erano già solidi.
+
+**Buchi chiusi nella pagella:**
+- fase 3: prova con voti validi e poi un voto sbagliato, in cui il giudizio di prima deve sparire (ogni prova parte da una pagina nuova: senza questa, il giudizio non svuotato passava, e il giudice lo promuoveva)
+- fase 5: due prove in cui serve esattamente 1 («Ti serve almeno 1») e 0 («Ce la fai con qualsiasi voto»): `voto <= 1` e `voto < 0` passavano
+- fase 5: la regola del giudice dice che `votoCheServe` restituisce un numero, non i testi (provato: ora lo ferma 2 volte su 2)
+
+**Messaggi migliorati (`motore/indizi.ts`), tutti con la riga:**
+- il `return` che manca, il `return` da solo con il valore sulla riga sotto, le righe scritte dopo il `return`
+- la funzione scritta senza tonde, chiamata con le tonde vuote, o finita dentro le virgolette
+- la funzione di calcolo collegata al pulsante, o la funzione del pulsante con un parametro
+- due funzioni con lo stesso nome; la variabile chiamata come la funzione (`let media = media(a, b, c)`); la funzione usata come se fosse il paragrafo (`media.innerHTML`)
+- la variabile usata fuori dalla funzione o dalle graffe in cui è dichiarata
+- scrittura: parametri fra virgolette, con `let` o senza virgola; `Return` maiuscolo; `return =`; `function` senza nome
+- `=` solo nel `return`; `return "true"`; il colore in italiano restituito con `return`
+- la casella dei numeri letta senza `Number()`, quando il testo è giusto e i numeri no (`indizioSenzaNumber`: guarda solo le caselle in cui la prova ha scritto un numero)
+- console: il messaggio dice che cosa c'è scritto («Nella console c'è undefined, undefined, ma manca la riga 10»)
+
+**Consegne ritoccate:** avviso sui nomi (una variabile non può chiamarsi come la funzione) in magliette fase 3 e in pagella fase 1.
+
+**Deciso:** resta bocciata dal giudice la `spedizione` con un `return` solo in fondo (la fase chiede un `return` per caso). Restano promossi: una sola funzione `prezzo(m, s)` nelle magliette fase 2, `votoCheServe` con quattro parametri, `Number()` dimenticato dove il conto viene giusto lo stesso (giocatori, media voluta).
+
+**Verifica:** `lezione9.test.ts` (17 casi), suite completa 244 test, `tsc` pulito.
+
+---
+
+**Fine del Progetto Log - Ultimo aggiornamento: 23 Novembre 2026 - Sessione 33**
