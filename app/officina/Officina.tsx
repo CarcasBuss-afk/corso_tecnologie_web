@@ -65,7 +65,7 @@ export function Officina() {
                 <span className="font-mono text-2xl font-black text-(--color-giallo)" aria-label="media">
                   {p.media ?? '–'}
                 </span>
-                {p.bonus > 0 && <span className="ml-2 text-sm text-(--color-verde)">con +{p.bonus} di bonus sfide ⭐</span>}
+                {p.bonus > 0 && <span className="ml-2 text-sm text-(--color-verde)">con +{String(p.bonus).replace('.', ',')} di bonus ⭐ 🐞</span>}
               </p>
             </div>
             {p.classe.chiusa && (
@@ -77,7 +77,7 @@ export function Officina() {
               <SezioneDelPercorso key={s.id} sezione={s} compiti={p.compiti} classe={p.classe} />
             ))}
             <p className="text-sm text-(--color-testo-tenue)">
-              I compiti si sbloccano uno alla volta. Il voto è 10 meno le domande al tutor, mai sotto 5: dopo 5 domande su un compito il tutor si ferma e chiami il prof. Gli errori non costano niente. Le sfide ⭐ si possono saltare: ognuna finita aggiunge mezzo punto alla media.
+              I compiti si sbloccano uno alla volta. Il voto è 10 meno le domande al tutor, mai sotto 5: dopo 5 domande su un compito il tutor si ferma e chiami il prof. Gli errori non costano niente. Le sfide ⭐ e le cacce al bug 🐞 si possono saltare: ogni sfida finita aggiunge mezzo punto alla media, ogni caccia al bug due decimi.
             </p>
           </section>
         ))
@@ -152,13 +152,19 @@ function VoceCompito({ k, numero, classeId }: { k: CompitoInElenco; numero: numb
   );
 }
 
-/** Il livello del compito: il facile per partire, il normale, la sfida che si può saltare. */
+/** Il livello del compito: il facile per partire, il normale, la sfida e la caccia al bug che si possono saltare. */
 function EtichettaLivello({ livello }: { livello: CompitoInElenco['livello'] }) {
   if (livello === 'facile') return <span className="rounded bg-(--color-verde)/15 px-1.5 py-0.5 text-xs text-(--color-verde)">facile</span>;
   if (livello === 'sfida')
     return (
       <span className="rounded bg-(--color-giallo)/20 px-1.5 py-0.5 text-xs text-(--color-giallo)" title="Facoltativa: non blocca il compito dopo; se la finisci, la media sale di mezzo punto">
         ⭐ sfida facoltativa
+      </span>
+    );
+  if (livello === 'bug')
+    return (
+      <span className="rounded bg-red-500/15 px-1.5 py-0.5 text-xs text-red-300" title="Facoltativa: il codice è già scritto, con tre errori da trovare. Se la finisci, la media sale di due decimi">
+        🐞 caccia al bug
       </span>
     );
   return null;

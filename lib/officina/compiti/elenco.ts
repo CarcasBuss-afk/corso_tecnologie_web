@@ -30,14 +30,19 @@ export type CompitoId =
   | 'iscrizione'
   | 'raddoppiatore'
   | 'magliette'
-  | 'pagella';
+  | 'pagella'
+  | 'ascensore'
+  | 'regalo'
+  | 'cinema'
+  | 'noleggio';
 
 /**
- * Ogni lezione ha fino a tre compiti: uno facile (poche fasi, molto guidato), uno normale e una
- * sfida più difficile. Facile e normale si fanno in fila; la sfida è facoltativa: si apre come il
- * normale, ma non blocca la lezione dopo e non entra nella media.
+ * Ogni lezione ha fino a quattro compiti: uno facile (poche fasi, molto guidato), uno normale, una
+ * sfida più difficile e una caccia al bug (il codice è già scritto, con tre errori da trovare).
+ * Facile e normale si fanno in fila; sfida e caccia al bug sono facoltative: si aprono finito il
+ * normale, non bloccano la lezione dopo e non entrano nella media (danno un bonus).
  */
-export type Livello = 'facile' | 'normale' | 'sfida';
+export type Livello = 'facile' | 'normale' | 'sfida' | 'bug';
 
 /** Titolo, lezione, livello e numero di fasi di ogni compito (le fasi: di solito 5, 3 nei facili, una in più dove si riordina il codice). */
 export const TITOLI: Record<CompitoId, { titolo: string; lezione: string; livello: Livello; fasi: number }> = {
@@ -68,6 +73,10 @@ export const TITOLI: Record<CompitoId, { titolo: string; lezione: string; livell
   raddoppiatore: { titolo: 'La macchinetta dei numeri', lezione: 'Modulo 4 · Lezione 9', livello: 'facile', fasi: 3 },
   magliette: { titolo: 'Il negozio di magliette', lezione: 'Modulo 4 · Lezione 9', livello: 'normale', fasi: 5 },
   pagella: { titolo: 'La pagella', lezione: 'Modulo 4 · Lezione 9', livello: 'sfida', fasi: 5 },
+  ascensore: { titolo: "L'ascensore guasto", lezione: 'Modulo 4 · Lezione 6', livello: 'bug', fasi: 3 },
+  regalo: { titolo: 'Il regalo dai conti sbagliati', lezione: 'Modulo 4 · Lezione 7', livello: 'bug', fasi: 3 },
+  cinema: { titolo: 'La cassa del cinema in tilt', lezione: 'Modulo 4 · Lezione 8', livello: 'bug', fasi: 3 },
+  noleggio: { titolo: 'Il noleggio che sbaglia i conti', lezione: 'Modulo 4 · Lezione 9', livello: 'bug', fasi: 3 },
 };
 
 /** I compiti che sono esami (tutor spento). Per ora nessuno. */
@@ -79,7 +88,7 @@ export interface Sezione {
   compiti: CompitoId[];
 }
 
-/** Le sezioni del percorso, nell'ordine: in ogni lezione il facile, il normale, la sfida. Una sezione vuota si vede: dice che dopo c'è altro. */
+/** Le sezioni del percorso, nell'ordine: in ogni lezione il facile, il normale, la sfida e, dove c'è, la caccia al bug. Una sezione vuota si vede: dice che dopo c'è altro. */
 export const SEZIONI: Sezione[] = [
   {
     id: 'js-basi',
@@ -90,12 +99,12 @@ export const SEZIONI: Sezione[] = [
       'biglietteria', 'campanello', 'citofono',
       'cartellino', 'bacheca', 'tabellone',
       'semaforo', 'lampada', 'tema',
-      'termometro', 'porta', 'quiz',
-      'convertitore', 'pizzeria', 'gita',
-      'giostra', 'iscrizione', 'campo',
+      'termometro', 'porta', 'quiz', 'ascensore',
+      'convertitore', 'pizzeria', 'gita', 'regalo',
+      'giostra', 'iscrizione', 'campo', 'cinema',
     ],
   },
-  { id: 'js-funzioni', titolo: 'JavaScript: funzioni e dati', compiti: ['raddoppiatore', 'magliette', 'pagella'] },
+  { id: 'js-funzioni', titolo: 'JavaScript: funzioni e dati', compiti: ['raddoppiatore', 'magliette', 'pagella', 'noleggio'] },
 ];
 
 /** Tutti i compiti del percorso, nell'ordine in cui si sbloccano. */
@@ -112,8 +121,11 @@ export const LEZIONI_PERCORSO: string[] = [...new Set(ELENCO_COMPITI.map(lezione
 
 export const livelloDi = (id: CompitoId) => TITOLI[id].livello;
 
-/** La sfida si può saltare: non blocca il compito dopo e non entra nella media. */
-export const eFacoltativo = (id: CompitoId) => TITOLI[id].livello === 'sfida';
+/** La sfida e la caccia al bug si possono saltare: non bloccano il compito dopo e non entrano nella media. */
+export const eFacoltativo = (id: CompitoId) => TITOLI[id].livello === 'sfida' || TITOLI[id].livello === 'bug';
+
+/** La caccia al bug: il codice è già scritto, con tre errori da trovare. */
+export const eCacciaAlBug = (id: CompitoId) => TITOLI[id].livello === 'bug';
 
 /** Quante fasi ha il compito. */
 export const fasiDi = (id: CompitoId) => TITOLI[id].fasi;
@@ -126,7 +138,7 @@ export function sezioneDi(id: CompitoId): Sezione {
 
 /**
  * I compiti che allenano una lezione del Modulo 4 (per il collegamento «Allenati» in fondo alla
- * lezione), nell'ordine del percorso: il facile, il normale, la sfida.
+ * lezione), nell'ordine del percorso: il facile, il normale, la sfida, la caccia al bug.
  */
 export const COMPITI_PER_LEZIONE: Record<string, CompitoId[]> = {
   'lezione-1-primo-javascript': ['biglietto', 'scontrino', 'paghetta'],
@@ -134,8 +146,8 @@ export const COMPITI_PER_LEZIONE: Record<string, CompitoId[]> = {
   'lezione-3-dialoghi-utente': ['biglietteria', 'campanello', 'citofono'],
   'lezione-4-cambiare-pagina': ['cartellino', 'bacheca', 'tabellone'],
   'lezione-5-cambiare-stili': ['semaforo', 'lampada', 'tema'],
-  'lezione-6-decisioni-quiz': ['termometro', 'porta', 'quiz'],
-  'lezione-7-operatori-calcolatrice': ['convertitore', 'pizzeria', 'gita'],
-  'lezione-8-operatori-logici': ['giostra', 'iscrizione', 'campo'],
-  'lezione-9-funzioni-parametri-return': ['raddoppiatore', 'magliette', 'pagella'],
+  'lezione-6-decisioni-quiz': ['termometro', 'porta', 'quiz', 'ascensore'],
+  'lezione-7-operatori-calcolatrice': ['convertitore', 'pizzeria', 'gita', 'regalo'],
+  'lezione-8-operatori-logici': ['giostra', 'iscrizione', 'campo', 'cinema'],
+  'lezione-9-funzioni-parametri-return': ['raddoppiatore', 'magliette', 'pagella', 'noleggio'],
 };

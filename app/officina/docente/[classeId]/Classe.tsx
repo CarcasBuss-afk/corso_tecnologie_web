@@ -21,6 +21,7 @@ import {
   riepilogoClasse,
   SEZIONI_PERCORSO,
   SFIDE_TOTALI,
+  BUG_TOTALI,
   tabellaClasse,
   TITOLI_PERCORSO,
   type AllievoVisto,
@@ -231,7 +232,7 @@ export function Classe({ classeId }: { classeId: string }) {
           </span>
         </summary>
         <p className="mt-2 text-sm text-(--color-testo-tenue)">
-          Con la spunta, quella lezione si apre anche a chi non ci è ancora arrivato: prima il compito facile, finito quello il normale, poi la sfida. Il resto del percorso non cambia: i compiti delle lezioni prima restano da fare in ordine. Se togli la spunta, chi ha già cominciato un compito lo tiene aperto.
+          Con la spunta, quella lezione si apre anche a chi non ci è ancora arrivato: prima il compito facile, finito quello il normale, poi la sfida e la caccia al bug. Il resto del percorso non cambia: i compiti delle lezioni prima restano da fare in ordine. Se togli la spunta, chi ha già cominciato un compito lo tiene aperto.
         </p>
         <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">
           Sblocca a
@@ -328,6 +329,11 @@ export function Classe({ classeId }: { classeId: string }) {
                         ⭐ sfida
                       </span>
                     )}
+                    {c.bug && (
+                      <span className="ml-1 text-xs font-normal text-red-300" title="Caccia al bug facoltativa: codice già scritto con tre errori. Fuori dalla media, se finita aggiunge due decimi di bonus">
+                        🐞 bug
+                      </span>
+                    )}
                   </th>
                 ))}
                 <th className="px-3 py-2">Media</th>
@@ -366,7 +372,7 @@ export function Classe({ classeId }: { classeId: string }) {
                   ))}
                   <td className="px-3 py-2 font-mono text-lg font-black text-(--color-giallo)">
                     {r.media ?? '–'}
-                    {r.bonus > 0 && <span className="ml-1 text-xs font-normal text-(--color-verde)" title="bonus delle sfide finite, già nella media">+{r.bonus}</span>}
+                    {r.bonus > 0 && <span className="ml-1 text-xs font-normal text-(--color-verde)" title="bonus delle sfide e delle cacce al bug finite, già nella media">+{r.bonus}</span>}
                   </td>
                   <td className="px-3 py-2 text-right">
                     <button
@@ -433,6 +439,9 @@ function Riepilogo({
               <th className="px-3 py-2" title="Sfide facoltative finite: mezzo punto di bonus ciascuna">
                 ⭐ Sfide
               </th>
+              <th className="px-3 py-2" title="Cacce al bug facoltative finite: due decimi di bonus ciascuna">
+                🐞 Bug
+              </th>
               <th className="px-3 py-2" title="Compiti finiti e poi rifatti per esercizio">
                 🔁 Rifatti
               </th>
@@ -447,7 +456,7 @@ function Riepilogo({
           <tbody>
             {ordinate.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-4 text-(--color-testo-tenue)">
+                <td colSpan={9} className="px-3 py-4 text-(--color-testo-tenue)">
                   Nessun allievo è ancora entrato: quando accedono scelgono la classe «{nomeClasse}».
                 </td>
               </tr>
@@ -470,6 +479,10 @@ function Riepilogo({
                 <td className="px-3 py-2 font-mono">
                   {r.sfideFinite}
                   <span className="text-sm text-(--color-testo-tenue)">/{SFIDE_TOTALI}</span>
+                </td>
+                <td className="px-3 py-2 font-mono">
+                  {r.bugFiniti}
+                  <span className="text-sm text-(--color-testo-tenue)">/{BUG_TOTALI}</span>
                 </td>
                 <td className="px-3 py-2 font-mono">{r.rifatti || <span className="text-(--color-testo-tenue)">–</span>}</td>
                 <td className="px-3 py-2 text-sm">

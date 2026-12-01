@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fasiDi, TITOLI } from './compiti/elenco';
 import { PERCORSO } from './regole';
-import { OBBLIGATORI_TOTALI, riepilogoClasse, SFIDE_TOTALI, type AllievoVisto, type LavoroVisto } from './tabella';
+import { BUG_TOTALI, OBBLIGATORI_TOTALI, riepilogoClasse, SFIDE_TOTALI, type AllievoVisto, type LavoroVisto } from './tabella';
 
 const lavoro = (fasi: number, extra: Partial<LavoroVisto> = {}): LavoroVisto => ({
   fasi,
@@ -21,7 +21,8 @@ const allievo = (nome: string, lavori: Record<string, LavoroVisto>): AllievoVist
 
 describe('riepilogo della classe', () => {
   it('i totali contano facili e normali da una parte, le sfide dall\'altra', () => {
-    expect(OBBLIGATORI_TOTALI + SFIDE_TOTALI).toBe(PERCORSO.length);
+    expect(OBBLIGATORI_TOTALI + SFIDE_TOTALI + BUG_TOTALI).toBe(PERCORSO.length);
+    expect(BUG_TOTALI).toBe(PERCORSO.filter((id) => TITOLI[id].livello === 'bug').length);
     expect(SFIDE_TOTALI).toBe(PERCORSO.filter((id) => TITOLI[id].livello === 'sfida').length);
   });
 
@@ -41,6 +42,7 @@ describe('riepilogo della classe', () => {
     const anna = r[0];
     expect(anna.obbligatoriFiniti).toBe(2);
     expect(anna.sfideFinite).toBe(1);
+    expect(anna.bugFiniti).toBe(0);
     expect(anna.rifatti).toBe(1);
     expect(anna.inCorso.map((c) => c.id)).toEqual([facile2]);
     expect(anna.domande).toBe(6);

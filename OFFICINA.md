@@ -266,3 +266,24 @@ Codice: `lib/sfondi/`, `components/SfondoFestivo.tsx`, classi `con-sfondo` e `pa
   un tasto premuto (keydown con `event.key`), la scelta da un `<select>` e l'invio di un form
   (submit, con il controllo che la pagina non si ricarichi).
 - I test automatici delle API con gli emulatori (oggi la prova di fumo si fa a mano).
+
+## Le cacce al bug (1 dicembre)
+
+Un quarto tipo di compito, dopo facile, normale e sfida: la **caccia al bug** 🐞 (livello `bug` in
+`compiti/elenco.ts`). Nasce perché la classe cominciava ad annoiarsi a scrivere sempre da zero.
+
+- Il codice è **già scritto** e ha tre errori. Ogni fase è la segnalazione di chi usa la pagina
+  («premo e non succede niente»): si passa correggendo quell'errore. Tre fasi, un errore l'una.
+- È **facoltativa**, come la sfida: si apre finito il normale, non blocca la lezione dopo, non
+  entra nella media. Finita, aggiunge **0,2** alla media (la sfida 0,5): `BONUS_BUG` in `regole.ts`.
+- L'errore di ogni fase esce dal seme fra due o tre varianti (`compiti/bug.ts`, `Guasto`): il
+  vicino di banco non ha lo stesso errore nella stessa riga.
+- Le prove di una fase guardano solo quello che il suo errore rompe: passano anche con gli errori
+  delle fasi dopo ancora nel codice. Un test lo controlla su 30 semi, per coprire tutte le varianti.
+- Il correttore qui dice che cosa fa la pagina, **non la riga dell'errore** (`senzaIndizi` sulla
+  fase): gli indizi presi dal codice finirebbero la caccia alla prima consegna. Gli errori
+  JavaScript veri (un id che non esiste, un nome non definito) si leggono come sempre. Il tutor
+  vede tutto e aiuta al solito prezzo.
+- Per ora ci sono quattro cacce: `ascensore` (L6), `regalo` (L7), `cinema` (L8), `noleggio` (L9).
+  Per scriverne una nuova: il codice giusto, tre `Guasto` scelti con `scegli`, `officinaRotta` per
+  avere codice di partenza e soluzioni, `segnalazione` per le consegne, `...FASE_BUG` in ogni fase.

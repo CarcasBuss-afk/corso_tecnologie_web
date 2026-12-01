@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { COMPITI_PER_LEZIONE, TITOLI } from '@/lib/officina/compiti/elenco';
 
 /* In fondo alla lezione: il rimando ai compiti dell'Officina che la allenano (il facile, il
- * normale e la sfida facoltativa, dove ci sono). Il percorso sblocca un compito alla volta, quindi il link porta
+ * normale, la sfida facoltativa e la caccia al bug, dove ci sono). Il percorso sblocca un compito alla volta, quindi il link porta
  * all'elenco, non al compito. */
 export default function AllenatiOfficina({ lezioneSlug }: { lezioneSlug: string }) {
   const ids = COMPITI_PER_LEZIONE[lezioneSlug] ?? [];
@@ -21,13 +21,14 @@ export default function AllenatiOfficina({ lezioneSlug }: { lezioneSlug: string 
             </>
           ) : (
             <>
-              {ids.length === 2 ? 'Due' : 'Tre'} compiti su questa lezione:{' '}
+              {['', '', 'Due', 'Tre', 'Quattro'][ids.length] ?? ids.length} compiti su questa lezione:{' '}
               {ids.map((id, i) => (
                 <span key={id}>
                   {i > 0 && (i === ids.length - 1 ? ' e ' : ', ')}
                   <strong className="text-slate-100">«{TITOLI[id].titolo}»</strong>
                   {TITOLI[id].livello === 'facile' && ' per partire'}
                   {TITOLI[id].livello === 'sfida' && ' (una sfida facoltativa, più difficile)'}
+                  {TITOLI[id].livello === 'bug' && ' (una caccia al bug: il codice è già scritto, con tre errori da trovare)'}
                 </span>
               ))}
               .

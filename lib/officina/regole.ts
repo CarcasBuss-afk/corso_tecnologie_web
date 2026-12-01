@@ -2,7 +2,7 @@
  * non è una gara, ogni allievo percorre da solo lo stesso elenco di compiti, uno sbloccato
  * alla volta; il voto c'è solo a compito finito: 10 meno un punto a domanda al tutor, mai
  * sotto 5. Modulo puro: niente Firestore, niente Next. */
-import { eFacoltativo, ELENCO_COMPITI, fasiDi, lezioneCompito, type CompitoId } from './compiti/elenco';
+import { eCacciaAlBug, eFacoltativo, ELENCO_COMPITI, fasiDi, lezioneCompito, type CompitoId } from './compiti/elenco';
 
 /** Il voto parte da qui e scende di uno a domanda al tutor. */
 export const VOTO_MASSIMO = 10;
@@ -61,14 +61,15 @@ export type VoceCompito = {
 
 /**
  * Il percorso di un allievo: il primo compito è sempre aperto; ogni altro si sblocca quando sono
- * finiti tutti i compiti obbligatori prima di lui. La sfida è facoltativa: si apre insieme al
- * compito dopo e non blocca niente. Un compito già aperto non si blocca più, e nemmeno quelli
+ * finiti tutti i compiti obbligatori prima di lui. La sfida e la caccia al bug sono facoltative:
+ * si aprono insieme al compito dopo e non bloccano niente. Un compito già aperto non si blocca più, e nemmeno quelli
  * prima di lui: se nel percorso entra un compito nuovo prima (i facili delle lezioni), chi era
  * già più avanti non perde il lavoro, ma per andare oltre deve finire anche quelli.
  *
  * Il docente può sbloccare una lezione (`lezioniSbloccate`: quelle della classe più quelle del
  * singolo allievo): si apre anche a chi non ci è arrivato. Dentro la lezione sbloccata la regola
- * è quella di sempre: prima il facile, finito quello il normale, finito il normale la sfida.
+ * è quella di sempre: prima il facile, finito quello il normale, finito il normale la sfida e la
+ * caccia al bug.
  * Sono compiti anticipati: non aprono né quelli delle lezioni prima né quelli della lezione dopo,
  * e il lavoro cominciato così porta il segno `anticipato`, perché resti aperto (e non apra
  * altro) anche quando il docente toglie lo sblocco.
@@ -95,7 +96,7 @@ export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>,
   });
 }
 
-/** La media dei voti dei compiti obbligatori finiti, con un decimale; null se nessuno è finito. Le sfide qui non contano: danno il bonus. */
+/** La media dei voti dei compiti obbligatori finiti, con un decimale; null se nessuno è finito. Sfide e cacce al bug qui non contano: danno il bonus. */
 export function mediaVoti(voci: Array<{ id?: CompitoId; voto: number | null }>): number | null {
   const voti = voci
     .filter((v) => !v.id || !eFacoltativo(v.id))
@@ -107,10 +108,13 @@ export function mediaVoti(voci: Array<{ id?: CompitoId; voto: number | null }>):
 
 /** Quanto vale ogni sfida finita: si somma alla media, con qualunque voto. */
 export const BONUS_SFIDA = 0.5;
+/** Quanto vale ogni caccia al bug finita: meno della sfida, perché è più corta. */
+export const BONUS_BUG = 0.2;
 
-/** Il bonus delle sfide finite. */
+/** Il bonus dei compiti facoltativi finiti: le sfide e le cacce al bug. */
 export function bonusSfide(voci: Array<{ id?: CompitoId; voto: number | null }>): number {
-  return voci.filter((v) => v.id && eFacoltativo(v.id) && v.voto !== null).length * BONUS_SFIDA;
+  const finiti = voci.flatMap((v) => (v.id && eFacoltativo(v.id) && v.voto !== null ? [v.id] : []));
+  return Math.round(finiti.reduce((s, id) => s + (eCacciaAlBug(id) ? BONUS_BUG : BONUS_SFIDA), 0) * 10) / 10;
 }
 
 /** La media che conta: quella dei compiti obbligatori più il bonus delle sfide, mai sopra 10; null finché non c'è un obbligatorio finito. */

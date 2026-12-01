@@ -13,7 +13,7 @@ import { valuta } from './valuta';
 
 export async function verificaConsegna(fase: Fase, sorgente: Sorgente): Promise<Valutazione> {
   const esiti = eseguiProveServer(sorgente, fase.prove);
-  const valutazione = valuta(fase.prove, esiti, sorgente.js);
+  const valutazione = valuta(fase.prove, esiti, fase.senzaIndizi ? undefined : sorgente.js);
   if (!valutazione.promosso) return valutazione;
   const struttura = controlloStruttura(fase, sorgente.js);
   if (struttura) return { ...valutazione, promosso: false, hint: struttura, giudizio: { esito: 'CONTROLLO', motivo: struttura } };

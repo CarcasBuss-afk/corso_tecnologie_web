@@ -86,6 +86,8 @@ export interface Fase {
   almenoCommenti?: number;
   /** Un valore che sta in una costante: nel codice (commenti esclusi) il testo compare una volta sola, da solo fra virgolette. */
   scrittoUnaVolta?: { testo: string; cosa: string };
+  /** La caccia al bug: il messaggio dice che cosa fa la pagina, non dove sta l'errore nel codice (valuta.ts, gli indizi). */
+  senzaIndizi?: boolean;
   /** Il JavaScript con cui parte l'editor alla fase 1 (le altre ripartono dal codice della fase prima). */
   codiceIniziale?: string;
 }

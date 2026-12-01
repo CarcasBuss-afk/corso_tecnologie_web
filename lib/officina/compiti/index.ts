@@ -3,7 +3,11 @@
  * contiene le prove nascoste e le soluzioni di riferimento. L'elenco (id, titoli, sezioni)
  * sta in elenco.ts, che il browser può importare. */
 import { semeDelGiro } from '../regole';
+import { generaAscensore } from './ascensore';
 import { generaBacheca } from './bacheca';
+import { generaCinema } from './cinema';
+import { generaNoleggio } from './noleggio';
+import { generaRegalo } from './regalo';
 import { generaBiglietteria } from './biglietteria';
 import { generaBiglietto } from './biglietto';
 import { generaCartellino } from './cartellino';
@@ -34,7 +38,7 @@ import { generaTema } from './tema';
 import type { Compito, GeneratoreCompito, SchedaCompito } from './tipi';
 
 export type { Compito, SchedaCompito } from './tipi';
-export { COMPITI_PER_LEZIONE, eCompito, eEsame, eFacoltativo, ELENCO_COMPITI, fasiDi, lezioneCompito, livelloDi, SEZIONI, sezioneDi, titoloCompito, type CompitoId, type Livello, type Sezione } from './elenco';
+export { COMPITI_PER_LEZIONE, eCacciaAlBug, eCompito, eEsame, eFacoltativo, ELENCO_COMPITI, fasiDi, lezioneCompito, livelloDi, SEZIONI, sezioneDi, titoloCompito, type CompitoId, type Livello, type Sezione } from './elenco';
 
 const GENERATORI: Record<CompitoId, GeneratoreCompito> = {
   biglietto: generaBiglietto,
@@ -64,6 +68,10 @@ const GENERATORI: Record<CompitoId, GeneratoreCompito> = {
   raddoppiatore: generaRaddoppiatore,
   magliette: generaMagliette,
   pagella: generaPagella,
+  ascensore: generaAscensore,
+  regalo: generaRegalo,
+  cinema: generaCinema,
+  noleggio: generaNoleggio,
 };
 
 export function generaCompito(id: CompitoId, seme: number): Compito {

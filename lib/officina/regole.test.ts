@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PERCORSO } from './regole';
-import { eFacoltativo, fasiDi } from './compiti/elenco';
-import { dominiAmmessi, emailAmmessa, mediaConBonus, mediaVoti, percorsoDi, semeDa, semeDelGiro, votoSeFinisce } from './regole';
+import { eCacciaAlBug, eFacoltativo, fasiDi } from './compiti/elenco';
+import { bonusSfide, dominiAmmessi, emailAmmessa, mediaConBonus, mediaVoti, percorsoDi, semeDa, semeDelGiro, votoSeFinisce } from './regole';
 
 describe('il percorso', () => {
   it('sblocca un compito alla volta', () => {
@@ -54,7 +54,7 @@ describe('il percorso', () => {
 
   it('la lezione sbloccata dal docente apre il suo facile, poi il normale, poi la sfida', () => {
     const L9 = 'Modulo 4 · Lezione 9';
-    const della9 = ['raddoppiatore', 'magliette', 'pagella'];
+    const della9 = ['raddoppiatore', 'magliette', 'pagella', 'noleggio'];
     const aperti = (lavori: Parameters<typeof percorsoDi>[0]) => percorsoDi(lavori, [L9]).filter((v) => v.stato !== 'bloccato').map((v) => v.id);
     const fatto = (id: (typeof PERCORSO)[number]) => ({ fasi: fasiDi(id), consigli: 0, anticipato: true });
     expect(percorsoDi({}, [L9]).find((v) => v.id === 'raddoppiatore')).toMatchObject({ stato: 'da-cominciare', anticipato: true });
@@ -79,12 +79,17 @@ describe('il percorso', () => {
   });
 
   it('le sfide non entrano nella media: ognuna finita dà mezzo punto di bonus, fino a 10', () => {
-    const [s1, s2] = PERCORSO.filter((id) => eFacoltativo(id));
+    const [s1, s2] = PERCORSO.filter((id) => eFacoltativo(id) && !eCacciaAlBug(id));
     expect(mediaVoti([{ id: PERCORSO[0], voto: 10 }, { id: s1, voto: 5 }])).toBe(10);
     expect(mediaConBonus([{ id: PERCORSO[0], voto: 7 }, { id: s1, voto: 5 }, { id: s2, voto: null }])).toBe(7.5);
     expect(mediaConBonus([{ id: PERCORSO[0], voto: 7 }, { id: s1, voto: 6 }, { id: s2, voto: 9 }])).toBe(8);
     expect(mediaConBonus([{ id: PERCORSO[0], voto: 10 }, { id: s1, voto: 10 }])).toBe(10);
     expect(mediaConBonus([{ id: s1, voto: 10 }])).toBeNull();
+    // La caccia al bug vale meno della sfida: due decimi.
+    const [b1, b2] = PERCORSO.filter((id) => eCacciaAlBug(id));
+    expect(bonusSfide([{ id: b1, voto: 10 }, { id: b2, voto: 6 }, { id: s1, voto: 8 }])).toBe(0.9);
+    expect(mediaConBonus([{ id: PERCORSO[0], voto: 7 }, { id: b1, voto: 5 }])).toBe(7.2);
+    expect(mediaVoti([{ id: PERCORSO[0], voto: 8 }, { id: b1, voto: 5 }])).toBe(8);
   });
 
   it('il voto non scende sotto 5 e la media ha un decimale', () => {

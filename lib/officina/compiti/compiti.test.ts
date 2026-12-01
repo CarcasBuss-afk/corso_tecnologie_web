@@ -4,7 +4,7 @@ import { fattiJs } from '../motore/fatti';
 import { controlloStruttura } from '../motore/struttura';
 import { eControllo } from '../motore/tipi';
 import { valuta } from '../motore/valuta';
-import { COMPITI_PER_LEZIONE, eCompito, ESAMI, fasiDi, TITOLI } from './elenco';
+import { COMPITI_PER_LEZIONE, eCacciaAlBug, eCompito, ESAMI, fasiDi, TITOLI } from './elenco';
 import { semeDelGiro } from '../regole';
 import { ELENCO_COMPITI, generaCompito, semeRipasso, SEZIONI, type CompitoId } from './index';
 
@@ -93,6 +93,27 @@ describe('il catalogo', () => {
       });
     });
   }
+
+  describe('le cacce al bug', () => {
+    // Il guasto di ogni fase esce dal seme fra più varianti: con tanti semi si provano tutte.
+    const TANTI = Array.from({ length: 30 }, (_, i) => 100 + i * 37);
+    for (const id of ELENCO_COMPITI.filter(eCacciaAlBug)) {
+      it(`${id}: ogni guasto si vede solo nella sua fase, con qualunque variante`, () => {
+        const partenze = new Set<string>();
+        for (const seme of TANTI) {
+          const c = generaCompito(id, seme);
+          partenze.add(c.fasi[0].codiceIniziale ?? '');
+          const daCapo = valuta(c.fasi[0].prove, eseguiProveServer({ ...c.pagina, js: c.fasi[0].codiceIniziale ?? '' }, c.fasi[0].prove));
+          expect(daCapo.promosso, `${id} seme ${seme}: il codice rotto passa la fase 1`).toBe(false);
+          for (let f = 0; f < fasiDi(id); f++) {
+            expect(prova(id, seme, f, f).promosso, `${id} seme ${seme} fase ${f + 1}`).toBe(true);
+            if (f > 0) expect(prova(id, seme, f - 1, f).promosso, `${id} seme ${seme}: il guasto ${f + 1} non si vede`).toBe(false);
+          }
+        }
+        expect(partenze.size, `${id}: i guasti non cambiano con il seme`).toBeGreaterThan(8);
+      }, 120_000);
+    }
+  });
 
   describe('citofono, fase 4: il console.log sta nella funzione giusta', () => {
     const c = generaCompito('citofono', 1);
