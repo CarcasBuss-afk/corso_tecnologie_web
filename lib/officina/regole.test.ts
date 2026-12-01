@@ -67,6 +67,12 @@ describe('il percorso', () => {
     expect(percorsoDi(tutti, [L9]).find((v) => v.id === 'raddoppiatore')).toMatchObject({ stato: 'da-cominciare', anticipato: false });
   });
 
+  it('per il docente tutto il percorso è aperto, e niente è anticipato', () => {
+    const voci = percorsoDi({}, [], true);
+    expect(voci.every((v) => v.stato === 'da-cominciare' && !v.anticipato)).toBe(true);
+    expect(percorsoDi({ [PERCORSO[3]]: { fasi: 1, consigli: 0 } }, [], true)[3].stato).toBe('in-corso');
+  });
+
   it('il lavoro anticipato non apre i compiti prima, e resta aperto se il docente toglie lo sblocco', () => {
     const lavori = { magliette: { fasi: 2, consigli: 0, anticipato: true } };
     const senza = percorsoDi(lavori);

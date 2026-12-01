@@ -5,7 +5,7 @@
  * le prove nascoste restano sul server. */
 import 'server-only';
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { getDb } from '@/lib/firebaseAdmin';
+import { getDb, teacherEmails } from '@/lib/firebaseAdmin';
 import type { Utente } from './auth';
 import { eCompito, eEsame, fasiDi, generaCompito, lezioneCompito, livelloDi, SEZIONI, semeRipasso, sezioneDi, titoloCompito, type Compito, type CompitoId } from './compiti';
 import { ApiError, testo } from './http';
@@ -38,15 +38,18 @@ export async function io(_body: Record<string, unknown>, utente: Utente) {
   const classi = await Promise.all(
     (app?.classi ?? []).map(async (id) => {
       const c = (await classiRef().doc(id).get()).data() as ClasseDoc | undefined;
-      return c ? { id, nome: c.nome, chiusa: c.chiusa } : null;
+      return c ? { id, nome: c.nome, chiusa: c.chiusa && !eDocente(utente) } : null;
     }),
   );
   return { uid: utente.uid, email: utente.email, nome: utente.nome, classi: classi.filter((c) => c !== null) };
 }
 
-/** Le classi aperte fra cui scegliere la propria: niente codice da dettare. */
-export async function classi() {
-  const snap = await classiRef().where('chiusa', '==', false).get();
+/** Il docente che entra nell'Officina come un allievo, per provare i compiti: vede tutto aperto, anche a Officina chiusa. */
+const eDocente = (utente: Utente) => teacherEmails().includes(utente.email.toLowerCase());
+
+/** Le classi aperte fra cui scegliere la propria: niente codice da dettare. Il docente le vede tutte. */
+export async function classi(_body: Record<string, unknown> = {}, utente?: Utente) {
+  const snap = utente && eDocente(utente) ? await classiRef().get() : await classiRef().where('chiusa', '==', false).get();
   return {
     classi: snap.docs
       .map((d) => ({ id: d.id, nome: (d.data() as ClasseDoc).nome }))
@@ -62,7 +65,7 @@ export async function entra(body: Record<string, unknown>, utente: Utente) {
   const classeId = testo(body.classeId, 64);
   if (!classeId) throw new ApiError(400, 'INVALID_BODY', 'Scegli la classe');
   const classe = (await classiRef().doc(classeId).get()).data() as ClasseDoc | undefined;
-  if (!classe || classe.chiusa) throw new ApiError(404, 'CLASSE_NON_TROVATA', 'Classe inesistente o chiusa');
+  if (!classe || (classe.chiusa && !eDocente(utente))) throw new ApiError(404, 'CLASSE_NON_TROVATA', 'Classe inesistente o chiusa');
 
   const allievoRef = allieviRef(classeId).doc(utente.uid);
   await getDb().runTransaction(async (tx) => {
@@ -82,6 +85,8 @@ type Contesto = {
   classe: ClasseDoc;
   allievo: AllievoDoc;
   allievoRef: FirebaseFirestore.DocumentReference;
+  /** È il docente: tutti i compiti aperti, e l'Officina per lui non è mai chiusa. */
+  docente: boolean;
 };
 
 /** La classe e l'allievo dentro: senza appartenenza non si vede niente. */
@@ -94,7 +99,9 @@ async function contesto(body: Record<string, unknown>, utente: Utente, tx?: Fire
   const classe = c.data() as ClasseDoc | undefined;
   const allievo = a.data() as AllievoDoc | undefined;
   if (!classe || !allievo) throw new ApiError(404, 'CLASSE_NON_TROVATA', 'Non sei in questa classe: scegli la tua classe');
-  return { classeId, classe, allievo, allievoRef };
+  const docente = eDocente(utente);
+  // Per il docente la classe è sempre aperta: consegne e tutor passano, e la pagina non mostra l'avviso.
+  return { classeId, classe: docente ? { ...classe, chiusa: false } : classe, allievo, allievoRef, docente };
 }
 
 
@@ -105,7 +112,7 @@ const sbloccatePer = ({ allievo, classe }: Contesto) => [...(classe.lezioniSbloc
 function compitoAperto(ctx: Contesto, compitoId: string) {
   const { allievo } = ctx;
   if (!eCompito(compitoId)) throw new ApiError(404, 'COMPITO_NON_TROVATO', 'Compito inesistente');
-  const voce = percorsoDi(allievo.lavori ?? {}, sbloccatePer(ctx)).find((v) => v.id === compitoId);
+  const voce = percorsoDi(allievo.lavori ?? {}, sbloccatePer(ctx), ctx.docente).find((v) => v.id === compitoId);
   if (!voce) throw new ApiError(404, 'COMPITO_NON_TROVATO', 'Compito inesistente');
   if (voce.stato === 'bloccato') throw new ApiError(403, 'BLOCCATO', 'Questo compito si sblocca quando finisci i compiti prima');
   return { id: compitoId, voce, lavoro: allievo.lavori?.[compitoId] ?? lavoroVuoto() };
@@ -147,7 +154,7 @@ function fasePubblica(fase: Fase, indice: number) {
 export async function compiti(body: Record<string, unknown>, utente: Utente) {
   const ctx = await contesto(body, utente);
   const lavori = ctx.allievo.lavori ?? {};
-  const voci = percorsoDi(lavori, sbloccatePer(ctx));
+  const voci = percorsoDi(lavori, sbloccatePer(ctx), ctx.docente);
   return {
     classe: { id: ctx.classeId, nome: ctx.classe.nome, chiusa: ctx.classe.chiusa },
     compiti: voci.map((v) => ({

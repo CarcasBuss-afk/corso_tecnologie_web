@@ -73,8 +73,11 @@ export type VoceCompito = {
  * Sono compiti anticipati: non aprono né quelli delle lezioni prima né quelli della lezione dopo,
  * e il lavoro cominciato così porta il segno `anticipato`, perché resti aperto (e non apra
  * altro) anche quando il docente toglie lo sblocco.
+ *
+ * `tuttoAperto`: il percorso del docente, che entra con il suo account per provare i compiti.
+ * Niente è bloccato e niente è anticipato.
  */
-export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>, lezioniSbloccate: readonly string[] = []): VoceCompito[] {
+export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>, lezioniSbloccate: readonly string[] = [], tuttoAperto = false): VoceCompito[] {
   const ultimoAperto = PERCORSO.findLastIndex((id) => lavori[id] !== undefined && !lavori[id]?.anticipato);
   let obbligatorioFinito = true;
   /** Le lezioni sbloccate in cui c'è già un obbligatorio non finito: lì i compiti dopo aspettano. */
@@ -83,7 +86,7 @@ export function percorsoDi(lavori: Record<string, ProgressoCompito | undefined>,
     const l = lavori[id] ?? { fasi: 0, consigli: 0 };
     const finito = l.fasi >= fasiDi(id);
     const lezione = lezioneCompito(id);
-    const perStrada = obbligatorioFinito || i <= ultimoAperto;
+    const perStrada = tuttoAperto || obbligatorioFinito || i <= ultimoAperto;
     const sbloccato = lezioniSbloccate.includes(lezione) && !lezioniFerme.has(lezione);
     const anticipato = !perStrada && (l.anticipato === true || sbloccato);
     const aperto = perStrada || anticipato;
