@@ -402,6 +402,13 @@ export const moduli: Modulo[] = [
         durata: "2 ore",
         difficolta: "media",
       },
+      {
+        id: "13",
+        titolo: "Il Ciclo for",
+        slug: "lezione-13-ciclo-for",
+        durata: "2 ore",
+        difficolta: "media",
+      },
     ],
   },
   {
