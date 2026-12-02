@@ -56,6 +56,31 @@ export function hintProva(p: EsitoProva, prova: Prova, js?: string): string | nu
   return muto ? `${messaggio} ${muto}` : messaggio;
 }
 
+/** In una fase senza indizi (le cacce al bug), quanti errori prima che la correzione dica dove guardare. */
+export const ERRORI_SENZA_INDIZIO = 2;
+
+/**
+ * Per i primi errori di una fase senza indizi: solo quello che si vede dalla pagina, senza dire
+ * dove guardare. Nemmeno l'errore JavaScript, che con un id sbagliato direbbe già quale. Trovare
+ * la riga è il compito; l'hint vero arriva dopo ERRORI_SENZA_INDIZIO errori. `erroriPrima` sono
+ * quelli già fatti in questa fase. Senza una prova fallita da raccontare non c'è niente da dire.
+ */
+export function soloSintomo(prove: Prova[], esiti: EsitoProva[], erroriPrima: number): string | null {
+  const indice = esiti.findIndex((e) => !e.ok);
+  const esito = esiti[indice];
+  if (!esito || esito.tempoScaduto) return null;
+  const nome = prove[indice]?.nome ?? esito.nome;
+  const fallito = esito.controlli.find((c) => !c.ok);
+  if (esito.errori.length === 0 && !fallito) return null;
+  const visto =
+    esito.errori.length > 0 || !fallito
+      ? 'la pagina si ferma con un errore prima di arrivare in fondo.'
+      : `doveva andare così: ${fallito.descrizione}.${fallito.attuale ? ` Adesso invece c'è «${fallito.attuale}».` : ''}`;
+  const rimasti = ERRORI_SENZA_INDIZIO - erroriPrima;
+  const quando = rimasti <= 1 ? 'Al prossimo errore' : `Fra ${rimasti} errori`;
+  return `Non va ancora${nome ? ` (${nome})` : ''}: ${visto} Dove guardare lo cerchi tu: prova la pagina e segui il codice riga per riga. ${quando} arriva un indizio.`;
+}
+
 /**
  * La frase per chi potrebbe scrivere a mano un valore di una prova nascosta: c'è se il controllo
  * fallito si aspetta di rivedere un testo dato dalla correzione (al prompt o in una casella).

@@ -59,15 +59,16 @@ document.getElementById("btnSconto").addEventListener("click", biglietto);
 document.getElementById("btnPrenota").addEventListener("click", prenota);`;
 
   const guasti: Guasto[] = [
+    // Nelle prime due fasi i guasti si vedono in modi diversi: la segnalazione dice quello che si vede.
     scegli(rnd, [
-      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta < ${bambini} && eta >= ${anziani}` },
-      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta > ${bambini} || eta >= ${anziani}` },
-      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta < ${bambini} || eta > ${anziani}` },
+      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta < ${bambini} && eta >= ${anziani}`, sintomo: `non dà mai il ridotto, né a un bambino di ${bambini - 3} anni né a un signore di ${anziani + 6}. Il ridotto spetta a chi ha meno di ${bambini} anni oppure almeno ${anziani}.` },
+      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta > ${bambini} || eta >= ${anziani}`, sintomo: `fa pagare l'intero a un bambino di ${bambini - 3} anni e dà il ridotto a chi ne ha 30. Il ridotto spetta a chi ha meno di ${bambini} anni oppure almeno ${anziani}.` },
+      { giusto: `eta < ${bambini} || eta >= ${anziani}`, rotto: `eta < ${bambini} || eta > ${anziani}`, sintomo: `sbaglia in un caso solo: a chi ha ${anziani} anni esatti fa pagare l'intero. Il ridotto spetta a chi ha meno di ${bambini} anni oppure almeno ${anziani}, e ${anziani} è compreso.` },
     ]),
     scegli(rnd, [
-      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti >= 1 || posti <= ${massimo}` },
-      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti > 1 && posti <= ${massimo}` },
-      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti >= 1 && posti < ${massimo}` },
+      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti >= 1 || posti <= ${massimo}`, sintomo: `la pagina accetta qualunque numero: dice «${FATTA}» anche con 0 posti o con ${massimo + 1}.` },
+      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti > 1 && posti <= ${massimo}`, sintomo: `con 1 posto solo la pagina dice «${NON_VALIDO}».` },
+      { giusto: `posti >= 1 && posti <= ${massimo}`, rotto: `posti >= 1 && posti < ${massimo}`, sintomo: `con ${massimo} posti la pagina dice «${NON_VALIDO}».` },
     ]),
     scegli(rnd, [
       { giusto: 'nome === ""', rotto: 'nome === " "' },
@@ -108,7 +109,7 @@ document.getElementById("btnPrenota").addEventListener("click", prenota);`;
     pannelli: ['js'],
     fasi: [
       {
-        consegna: segnalazione(1, chi, `Il pulsante «Che biglietto ho?» sbaglia: il ridotto spetta a chi ha meno di ${bambini} anni oppure almeno ${anziani}, e la pagina non lo dà alle persone giuste.`),
+        consegna: segnalazione(1, chi, `Il pulsante «Che biglietto ho?» sbaglia: ${guasti[0].sintomo}`),
         ...FASE_BUG,
         prove: [
           provaEta(bambini - 3, RIDOTTO, 'Si guarda la riga dell\'if del biglietto: i segni dei due confronti e l\'operatore che li unisce.'),
@@ -120,7 +121,7 @@ document.getElementById("btnPrenota").addEventListener("click", prenota);`;
         codiceIniziale,
       },
       {
-        consegna: segnalazione(2, chi, `Ora tocca a «Prenota»: si possono prendere da 1 a ${massimo} posti, compresi, ma la pagina con certi numeri risponde il contrario.`),
+        consegna: segnalazione(2, chi, `Ora tocca a «Prenota»: si possono prendere da 1 a ${massimo} posti, compresi, ma ${guasti[1].sintomo}`),
         ...FASE_BUG,
         prove: [
           provaPosti('Luca', 2, FATTA, 'Si guarda la riga con i due confronti sui posti.'),

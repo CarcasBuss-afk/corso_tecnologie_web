@@ -9,12 +9,16 @@ import { eseguiProveServer } from './esecutoreServer';
 import { fattiJs } from './fatti';
 import { controlloStruttura } from './struttura';
 import type { Fase, Sorgente, Valutazione } from './tipi';
-import { valuta } from './valuta';
+import { ERRORI_SENZA_INDIZIO, soloSintomo, valuta } from './valuta';
 
-export async function verificaConsegna(fase: Fase, sorgente: Sorgente): Promise<Valutazione> {
+/** `erroriFase`: gli errori già fatti in questa fase. Nelle fasi senza indizi i primi dicono solo che cosa non va. */
+export async function verificaConsegna(fase: Fase, sorgente: Sorgente, erroriFase = 0): Promise<Valutazione> {
   const esiti = eseguiProveServer(sorgente, fase.prove);
   const valutazione = valuta(fase.prove, esiti, fase.senzaIndizi ? undefined : sorgente.js);
-  if (!valutazione.promosso) return valutazione;
+  if (!valutazione.promosso) {
+    const sintomo = fase.senzaIndizi && erroriFase < ERRORI_SENZA_INDIZIO ? soloSintomo(fase.prove, esiti, erroriFase) : null;
+    return sintomo ? { ...valutazione, hint: sintomo } : valutazione;
+  }
   const struttura = controlloStruttura(fase, sorgente.js);
   if (struttura) return { ...valutazione, promosso: false, hint: struttura, giudizio: { esito: 'CONTROLLO', motivo: struttura } };
   if (!fase.regola) return valutazione;

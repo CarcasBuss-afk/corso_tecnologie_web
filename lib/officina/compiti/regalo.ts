@@ -36,6 +36,11 @@ export function generaRegalo(seme: number): Compito {
 
 document.getElementById("btnCalcola").addEventListener("click", calcola);`;
 
+  /** Una spesa con quota intera: il regalo è scelto perché il totale si divida per gli amici. */
+  const spesa = (quota: number, quanti: number, costoBiglietto: number) => ({ regalo: quota * quanti - costoBiglietto, biglietto: costoBiglietto, amici: quanti, totale: quota * quanti, quota });
+  const esempio = spesa(8, amici, biglietto);
+  const altra = spesa(11, amici + 1, biglietto + 1);
+
   const guasti: Guasto[] = [
     scegli(rnd, [
       { giusto: 'getElementById("amici")', rotto: 'getElementById("Amici")' },
@@ -46,18 +51,14 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
       { giusto: 'Number(document.getElementById("biglietto").value)', rotto: 'document.getElementById("biglietto").value' },
       { giusto: '"Spesa totale: " + totale + " €"', rotto: '"Spesa totale: " + regalo + biglietto + " €"' },
     ]),
+    // Il sintomo è la quota sbagliata che esce con l'esempio, scritta come la scrive la pagina: ogni guasto ne dà una diversa.
     scegli(rnd, [
-      { giusto: 'totale / amici', rotto: 'totale * amici' },
-      { giusto: 'totale / amici', rotto: 'regalo / amici' },
-      { giusto: 'totale / amici', rotto: 'amici / totale' },
+      { giusto: 'totale / amici', rotto: 'totale * amici', sintomo: String(esempio.totale * esempio.amici) },
+      { giusto: 'totale / amici', rotto: 'regalo / amici', sintomo: String(esempio.regalo / esempio.amici) },
+      { giusto: 'totale / amici', rotto: 'amici / totale', sintomo: String(esempio.amici / esempio.totale) },
     ]),
   ];
   const { codiceIniziale, soluzioni } = officinaRotta(CODICE, guasti);
-
-  /** Una spesa con quota intera: il regalo è scelto perché il totale si divida per gli amici. */
-  const spesa = (quota: number, quanti: number, costoBiglietto: number) => ({ regalo: quota * quanti - costoBiglietto, biglietto: costoBiglietto, amici: quanti, totale: quota * quanti, quota });
-  const esempio = spesa(8, amici, biglietto);
-  const altra = spesa(11, amici + 1, biglietto + 1);
 
   const compila = (s: ReturnType<typeof spesa>) => [
     scrivi('regalo', String(s.regalo), 'Regalo (€)'),
@@ -105,7 +106,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
         codiceIniziale,
       },
       {
-        consegna: segnalazione(2, chi, `Ora le righe compaiono, ma la spesa totale è sbagliata: con un regalo da ${esempio.regalo} € e un biglietto da ${esempio.biglietto} € deve fare ${esempio.totale} €, e invece esce un numero strano.`),
+        consegna: segnalazione(2, chi, `Ora le righe compaiono, ma la spesa totale è sbagliata: con un regalo da ${esempio.regalo} € e un biglietto da ${esempio.biglietto} € deve fare ${esempio.totale} €, e invece esce ${esempio.regalo}${esempio.biglietto} €.`),
         ...FASE_BUG,
         prove: [
           { nome: nome(esempio), passi: [...compila(esempio), testo('totale', fraseTotale(esempio), `La spesa dice «${fraseTotale(esempio)}»`, 'Se i due numeri si sono attaccati invece di sommarsi, è la trappola del +: fra un testo e un numero il + attacca. Si guarda dove manca Number() o dove la somma è finita dentro la frase.')] },
@@ -113,7 +114,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
         ],
       },
       {
-        consegna: segnalazione(3, chi, `La spesa adesso è giusta, la quota no: ${esempio.totale} € divisi fra ${esempio.amici} amici fanno ${esempio.quota} € a testa.`),
+        consegna: segnalazione(3, chi, `La spesa adesso è giusta, la quota no: ${esempio.totale} € divisi fra ${esempio.amici} amici fanno ${esempio.quota} € a testa, e invece esce ${guasti[2].sintomo} €.`),
         ...FASE_BUG,
         prove: [
           { nome: nome(esempio), passi: [...compila(esempio), testo('quota', fraseQuota(esempio), `La quota dice «${fraseQuota(esempio)}»`, 'Si guarda la riga che calcola la quota: che cosa si divide, per che cosa, e con quale operatore.')] },

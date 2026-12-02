@@ -20,6 +20,8 @@ export function generaAscensore(seme: number): Compito {
 
   const PARTE = 'Si parte';
   const TROPPO = 'Troppo peso: qualcuno scenda';
+  const leggero = portata - 90;
+  const pesante = portata + 60;
 
   const CODICE = `function controlla() {
   let testo = prompt("Quanti chili in tutto?");
@@ -42,10 +44,11 @@ document.getElementById("btnSali").addEventListener("click", controlla);`;
       { giusto: '"click", controlla)', rotto: '"clik", controlla)' },
       { giusto: '"click", controlla)', rotto: '"click", controllo)' },
     ]),
+    // I tre guasti del confronto si vedono in tre modi diversi: la segnalazione dice quello che si vede.
     scegli(rnd, [
-      { giusto: `peso > ${portata}`, rotto: `peso >= ${portata}` },
-      { giusto: `peso > ${portata}`, rotto: `peso < ${portata}` },
-      { giusto: `peso > ${portata}`, rotto: `peso > ${portata}0` },
+      { giusto: `peso > ${portata}`, rotto: `peso >= ${portata}`, sintomo: `sbaglia in un caso solo: con ${portata} kg esatti dice «${TROPPO}». La portata è ${portata} kg compresi: con ${portata} si deve ancora partire.` },
+      { giusto: `peso > ${portata}`, rotto: `peso < ${portata}`, sintomo: `decide al contrario: con ${leggero} kg dice «${TROPPO}» e con ${pesante} kg dice «${PARTE}». La portata è ${portata} kg.` },
+      { giusto: `peso > ${portata}`, rotto: `peso > ${portata}0`, sintomo: `fa partire sempre: anche con ${pesante} kg dice «${PARTE}». La portata è ${portata} kg.` },
     ]),
     scegli(rnd, [
       { giusto: 'messaggio.style.color = "red"', rotto: 'messaggio.style.color = "green"' },
@@ -57,8 +60,6 @@ document.getElementById("btnSali").addEventListener("click", controlla);`;
 
   const pesa = (chili: number) => [risposte(String(chili)), clic('btnSali', 'Controlla il peso')];
   const dice = (atteso: string, chili: number, hint: string) => testo('messaggio', atteso, `Con ${chili} kg il messaggio dice «${atteso}»`, hint);
-  const leggero = portata - 90;
-  const pesante = portata + 60;
 
   return {
     scheda: {
@@ -92,7 +93,7 @@ document.getElementById("btnSali").addEventListener("click", controlla);`;
         codiceIniziale,
       },
       {
-        consegna: segnalazione(2, custode, `Adesso i chili li chiede, ma decide male: la portata è ${portata} kg, e fino a ${portata} compresi si deve partire.`),
+        consegna: segnalazione(2, custode, `Adesso i chili li chiede, ma ${guasti[1].sintomo}`),
         ...FASE_BUG,
         prove: [
           { nome: `rispondendo «${leggero}»`, passi: [...pesa(leggero), dice(PARTE, leggero, 'Si guarda la riga dell\'if: il segno del confronto e il numero.')] },

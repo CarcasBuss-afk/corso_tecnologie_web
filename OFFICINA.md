@@ -171,6 +171,22 @@ sta dentro il lavoro (`lavori.<compito>.ripasso`, con `giro` e `seme`): ogni «R
 sostituisce. Il docente lo vede nel dettaglio del lavoro dell'allievo; nell'elenco l'allievo
 vede «lo stai rifacendo».
 
+**Le cacce al bug riviste** (2 dicembre 2026, controllo delle tracce con il docente).
+
+- La segnalazione dice il sintomo del guasto capitato, non una frase buona per tutti: «con 300 kg
+  esatti dice troppo peso», «esce 275 €», «Noleggio: undefined €». Sta nel campo `sintomo` del
+  `Guasto` (`bug.ts`), per le fasi in cui le varianti si vedono in modi diversi. Collegare quello
+  che si vede alla riga sbagliata è il lavoro della caccia.
+- Gli indizi arrivano un po' alla volta. Nelle fasi `senzaIndizi` i primi due errori dicono solo
+  che cosa non va nella pagina (`soloSintomo` in `valuta.ts`, chiamata da `verifica.ts` con gli
+  errori già fatti nella fase): niente nota del compito e niente errore JavaScript, che con un id
+  sbagliato direbbe già quale. Dal terzo errore torna l'hint di sempre. Prima bastava consegnare
+  il codice senza toccarlo per farsi dire la riga.
+- Dalla fase 2 la consegna dice «Se l'avevi già corretto strada facendo, consegna così com'è»:
+  chi ripara un guasto in anticipo trova la fase dopo già fatta.
+- Nel noleggio la scheda diceva che nessuna delle tre funzioni faceva il suo dovere, ma in
+  quattro varianti l'errore è in chi le chiama: ora dice che nessuno dei tre conti esce giusto.
+
 **Ricominciare la fase e tornare alla fase prima** (17 novembre e 2 dicembre 2026, richieste del
 docente). Accanto a «Consegna la fase» ci sono due pulsanti: «↺ Ricomincia questa fase», in tutte
 le fasi, e «↩ Torna alla fase N», dalla fase 2 in poi. Prima di fare qualunque cosa compare un

@@ -12,6 +12,8 @@ import { REGOLE } from './tipi';
 export interface Guasto {
   giusto: string;
   rotto: string;
+  /** Il sintomo di questo guasto, con le parole di chi usa la pagina: quando le varianti di una fase si vedono in modo diverso. */
+  sintomo?: string;
 }
 
 /** Il codice con questi guasti dentro. */
@@ -35,7 +37,7 @@ export function segnalazione(numero: number, chi: string, parole: string): strin
   const come =
     numero === 1
       ? 'Il codice è già scritto, ma dentro ci sono **tre errori**. Cerca il primo: leggi il codice riga per riga e confrontalo con la scheda. Correggi solo quello che serve, senza riscrivere tutto.'
-      : `${numero === 2 ? 'Il primo errore non era il solo' : 'Resta un ultimo errore'}. Cerca quello che spiega questa segnalazione e correggilo: il resto deve continuare a funzionare.`;
+      : `${numero === 2 ? 'Il primo errore non era il solo' : 'Resta un ultimo errore'}. Cerca quello che spiega questa segnalazione e correggilo: il resto deve continuare a funzionare. Se l'avevi già corretto strada facendo, consegna così com'è.`;
   return `🐞 **Segnalazione ${numero} di 3.** ${chi} scrive: «${parole}»\n${come}`;
 }
 

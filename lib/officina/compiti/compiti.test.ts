@@ -3,7 +3,7 @@ import { eseguiProveServer } from '../motore/esecutoreServer';
 import { fattiJs } from '../motore/fatti';
 import { controlloStruttura } from '../motore/struttura';
 import { eControllo } from '../motore/tipi';
-import { valuta } from '../motore/valuta';
+import { soloSintomo, valuta } from '../motore/valuta';
 import { COMPITI_PER_LEZIONE, eCacciaAlBug, eCompito, ESAMI, fasiDi, TITOLI } from './elenco';
 import { semeDelGiro } from '../regole';
 import { ELENCO_COMPITI, generaCompito, semeRipasso, SEZIONI, type CompitoId } from './index';
@@ -112,6 +112,22 @@ describe('il catalogo', () => {
         }
         expect(partenze.size, `${id}: i guasti non cambiano con il seme`).toBeGreaterThan(8);
       }, 120_000);
+    }
+  });
+
+  describe('le cacce al bug: i primi errori non dicono dove guardare', () => {
+    for (const id of ELENCO_COMPITI.filter(eCacciaAlBug)) {
+      it(`${id}: consegnando il codice com'è, il sintomo non nomina né id né righe`, () => {
+        for (const seme of Array.from({ length: 12 }, (_, i) => 100 + i * 37)) {
+          const c = generaCompito(id, seme);
+          const { prove, codiceIniziale = '' } = c.fasi[0];
+          const esiti = eseguiProveServer({ ...c.pagina, js: codiceIniziale }, prove);
+          const primo = soloSintomo(prove, esiti, 0) ?? '';
+          expect(primo, `${id} seme ${seme}`).toContain('Fra 2 errori arriva un indizio');
+          expect(primo, `${id} seme ${seme}`).not.toMatch(/getElementById|is not defined|null/);
+          expect(soloSintomo(prove, esiti, 1), `${id} seme ${seme}`).toContain('Al prossimo errore arriva un indizio');
+        }
+      }, 60_000);
     }
   });
 

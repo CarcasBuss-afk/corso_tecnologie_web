@@ -53,20 +53,21 @@ function calcola() {
 document.getElementById("btnCalcola").addEventListener("click", calcola);`;
 
   const guasti: Guasto[] = [
+    // I guasti di una fase si vedono in modi diversi: la segnalazione dice quello che si vede (nella fase 2, il totale che esce con 2 ore e 1 casco).
     scegli(rnd, [
-      { giusto: `return ore * ${tariffa};`, rotto: `ore * ${tariffa};` },
-      { giusto: '"Noleggio: " + costoNoleggio(ore)', rotto: '"Noleggio: " + costoNoleggio()' },
-      { giusto: `return ore * ${tariffa};`, rotto: `return tempo * ${tariffa};` },
+      { giusto: `return ore * ${tariffa};`, rotto: `ore * ${tariffa};`, sintomo: 'la riga del noleggio dice «Noleggio: undefined €».' },
+      { giusto: '"Noleggio: " + costoNoleggio(ore)', rotto: '"Noleggio: " + costoNoleggio()', sintomo: 'la riga del noleggio dice «Noleggio: NaN €».' },
+      { giusto: `return ore * ${tariffa};`, rotto: `return tempo * ${tariffa};`, sintomo: 'non compare niente: né il noleggio né il totale.' },
     ]),
     scegli(rnd, [
-      { giusto: 'costoCaschi(caschi)', rotto: 'costoCaschi(ore)' },
-      { giusto: `return quanti * ${casco};`, rotto: `return quanti + ${casco};` },
-      { giusto: 'costoNoleggio(ore) + costoCaschi(caschi)', rotto: 'costoNoleggio(ore)' },
+      { giusto: 'costoCaschi(caschi)', rotto: 'costoCaschi(ore)', sintomo: String(2 * tariffa + 2 * casco) },
+      { giusto: `return quanti * ${casco};`, rotto: `return quanti + ${casco};`, sintomo: String(2 * tariffa + 1 + casco) },
+      { giusto: 'costoNoleggio(ore) + costoCaschi(caschi)', rotto: 'costoNoleggio(ore)', sintomo: String(2 * tariffa) },
     ]),
     scegli(rnd, [
-      { giusto: `return prezzo - ${sconto};`, rotto: `prezzo - ${sconto};` },
-      { giusto: `prezzo >= ${soglia}`, rotto: `prezzo > ${soglia}` },
-      { giusto: 'conSconto(prezzo) + " €"', rotto: 'prezzo + " €"' },
+      { giusto: `return prezzo - ${sconto};`, rotto: `prezzo - ${sconto};`, sintomo: `quando il prezzo arriva a ${soglia} € la pagina dice «Totale: undefined €».` },
+      { giusto: `prezzo >= ${soglia}`, rotto: `prezzo > ${soglia}`, sintomo: `con ${soglia} € esatti il totale resta ${soglia} €: lo sconto arriva solo sopra.` },
+      { giusto: 'conSconto(prezzo) + " €"', rotto: 'prezzo + " €"', sintomo: 'il totale non scende mai, nemmeno con un prezzo ben più alto.' },
     ]),
   ];
   const { codiceIniziale, soluzioni } = officinaRotta(CODICE, guasti);
@@ -89,7 +90,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
       id: 'noleggio',
       titolo: 'Il noleggio che sbaglia i conti',
       lezione: 'Modulo 4 · Lezione 9',
-      committente: `${chi} noleggia biciclette da «${negozio}». La pagina del preventivo usa tre funzioni di calcolo scritte da un amico: nessuna delle tre fa il suo dovere fino in fondo.`,
+      committente: `${chi} noleggia biciclette da «${negozio}». La pagina del preventivo fa tre conti con tre funzioni, scritte da un amico: nessuno dei tre conti esce giusto.`,
       prodotto: 'Una pagina già scritta, con tre errori da trovare e correggere.',
       dati: [
         `noleggio: ${tariffa} € all'ora`,
@@ -106,7 +107,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
     pannelli: ['js'],
     fasi: [
       {
-        consegna: segnalazione(1, chi, `Premo «Calcola» e la riga del noleggio non dice il prezzo: con 2 ore deve dire «Noleggio: ${2 * tariffa} €».`),
+        consegna: segnalazione(1, chi, `Premo «Calcola» e ${guasti[0].sintomo} Con 2 ore deve dire «Noleggio: ${2 * tariffa} €».`),
         ...FASE_BUG,
         prove: [
           provaNoleggio(2, 1, 'Si segue il numero delle ore: dalla casella, alla chiamata di costoNoleggio, al parametro, al return. In un punto si perde.'),
@@ -115,7 +116,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
         codiceIniziale,
       },
       {
-        consegna: segnalazione(2, chi, `Il noleggio ora è giusto, il totale no: con 2 ore e 1 casco deve fare ${pieno(2, 1)} €.`),
+        consegna: segnalazione(2, chi, `Il noleggio ora è giusto, il totale no: con 2 ore e 1 casco deve fare ${pieno(2, 1)} €, e invece esce ${guasti[1].sintomo} €.`),
         ...FASE_BUG,
         prove: [
           provaTotale(2, 1, 'Si guarda come nasce il prezzo: quali funzioni si sommano, che cosa riceve ognuna fra le parentesi, e che conto fa costoCaschi.'),
@@ -124,7 +125,7 @@ document.getElementById("btnCalcola").addEventListener("click", calcola);`;
         ],
       },
       {
-        consegna: segnalazione(3, chi, `Manca solo lo sconto: da ${soglia} € in su si tolgono ${sconto} €, ma il totale non scende come deve.`),
+        consegna: segnalazione(3, chi, `Manca solo lo sconto: da ${soglia} € in su si tolgono ${sconto} €, ma ${guasti[2].sintomo}`),
         ...FASE_BUG,
         prove: [
           provaTotale(oreSoglia + 2, 2, 'Si guarda la funzione conSconto e la riga che scrive il totale: lo sconto va calcolato, restituito e usato.'),

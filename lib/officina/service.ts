@@ -349,7 +349,7 @@ export async function consegna(body: Record<string, unknown>, utente: Utente) {
 
   const prima = faseInConsegna(await contesto(body, utente), body, utente.uid);
   const sorgente: Sorgente = { ...prima.compito.pagina, js: codice };
-  const valutazione = await verificaConsegna(prima.fase, sorgente);
+  const valutazione = await verificaConsegna(prima.fase, sorgente, prima.t.erroriFase?.[String(prima.f)] ?? 0);
 
   return getDb().runTransaction(async (tx) => {
     const ctx = await contesto(body, utente, tx);
