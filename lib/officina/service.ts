@@ -242,6 +242,32 @@ export async function rifai(body: Record<string, unknown>, utente: Utente) {
   });
 }
 
+/* ---------------------------------------------------------------- ricomincia */
+
+/**
+ * Ricominciare la fase in corso: l'allievo resta dov'è e l'editor torna al codice che funzionava,
+ * quello con cui aveva superato la fase prima (nella prima fase, quello iniziale del compito).
+ * Quello che aveva scritto in questa fase si perde (la pagina glielo dice prima). Errori e
+ * domande al tutor restano: sono già successi. Il client dice quale fase ricomincia: una pagina
+ * vecchia, rimasta a una fase già superata, non cancella il lavoro della fase nuova.
+ */
+export async function ricomincia(body: Record<string, unknown>, utente: Utente) {
+  limita(utente);
+  return getDb().runTransaction(async (tx) => {
+    const ctx = await contesto(body, utente, tx);
+    const { id, giro, t } = lavoroInCorso(ctx, body, utente.uid);
+    const f = intero(body.fase);
+    if (f !== t.fasi) {
+      throw new ApiError(409, 'FASE_SBAGLIATA', `Il compito è cambiato in un’altra finestra: ora sei alla fase ${t.fasi + 1}`);
+    }
+    const base = giro.ripasso === null ? ['lavori', id] : ['lavori', id, 'ripasso'];
+    const campo = (...nomi: string[]) => new FieldPath(...base, ...nomi);
+    // Senza bozza l'editor riparte dal codice della fase prima, o da quello iniziale (codiceDaCui).
+    tx.update(ctx.allievoRef, campo('bozza'), '', campo('ultimoAt'), Timestamp.now());
+    return { fasi: f };
+  });
+}
+
 /* ------------------------------------------------------------------ indietro */
 
 /**
