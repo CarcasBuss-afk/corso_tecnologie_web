@@ -7,7 +7,7 @@
 
 ---
 
-## 📌 STATO ATTUALE DEL PROGETTO (aggiornato al 30 Novembre 2026)
+## 📌 STATO ATTUALE DEL PROGETTO (aggiornato al 2 Dicembre 2026)
 
 > Sezione di riepilogo da leggere per prima. I changelog delle sessioni sotto sono lo storico (in ordine non cronologico: la Sessione più recente è la 33, in fondo al file). L'Officina ha un documento suo: `OFFICINA.md`.
 
@@ -34,7 +34,7 @@
 | 1. HTML | 18 | ✅ Completo |
 | 2. CSS | 14 | ✅ Completo |
 | 3. Progetto Intermedio | 4 | ✅ Completo |
-| 4. JavaScript | 13 di 20 | 🔄 In corso (prossima: **L14 Ciclo while**) |
+| 4. JavaScript | 14 di 20 | 🔄 In corso (prossima: **L15 Creare Elementi DOM**) |
 | 5. Progetto Finale | 0 | 📋 Da fare |
 | 6. Strumenti Moderni | 0 | 📋 Da fare |
 
@@ -57,12 +57,14 @@
 | L11 | Manipolare le Classi CSS | ✅ | — | — |
 | L12 | Array - Le Liste | ✅ | — | — |
 | L13 | Il Ciclo for | ✅ | — | — |
-| L14 | Ciclo while | ⏭️ prossima | | |
-| L15-L20 | createElement, To-Do List (2), oggetti, array di oggetti, localStorage | 📋 | | |
+| L14 | Il Ciclo while | ✅ | — | — |
+| L15 | Creare Elementi DOM | ⏭️ prossima | | |
+| L16-L20 | To-Do List (2), oggetti, array di oggetti, localStorage | 📋 | | |
 
 - **Video:** ci sono anche quelli delle lezioni 1 e 2 del Modulo 1. Sono su Google Drive, condivisi solo con il dominio della scuola; il docente manda il link e la voce va in `lib/video-lezioni.ts` (la chiave del primo video di una lezione è lo slug, i successivi slug + argomento). Il componente è `VideoLezione` nella pagina della lezione; `/video` li elenca da solo.
-- **Comandi JavaScript Totali Imparati** dopo L13: 28. `+=` non è mai stato insegnato: nei cicli si scrive `somma = somma + x`.
+- **Comandi JavaScript Totali Imparati** dopo L14: 31 (dopo L13: 28). `+=` non è mai stato insegnato: nei cicli si scrive `somma = somma + x`.
 - **L13 (30 novembre):** `for` con le tre parti, scorrere una lista con `lista[i]`, il «cestino» (testo vuoto o 0 creato prima del ciclo), `if` dentro il `for`, somma e conteggio. Esercizio guidato «Le spese della settimana», sfida «Il registro di classe». Le pagine dei passi dell'esercizio sono costruite da costanti in cima al file (`paginaEsercizio`), non ripetute per intero.
+- **L14 (2 dicembre):** `while` come «finché» (le tre parti del for sparse: partenza prima, passo dentro), `Math.random()` e `Math.floor()` chiusi nella funzione `tiraDado()`, `do...while` per le domande con `prompt` e condizione doppia con `&&` per il limite dei tentativi, il ciclo infinito, la scelta fra for / while / do...while. Demo: salvadanaio, caccia al 6, cassaforte. Esercizio guidato «Indovina il numero», sfida «La gara dei dadi». `let x;` senza valore introdotto qui (la «scatola vuota»). Un box spiega che un ciclo non può aspettare un clic: per questo le domande usano `prompt`. Demo e passi dell'esercizio provati in jsdom con le risposte al prompt e il caso pilotati; non provata in un browser.
 - **Officina (30 novembre):** lezioni sbloccabili dal docente per la classe o per un allievo, e nell'editor si incolla solo quello che si copia dalla pagina del compito (vedi `OFFICINA.md`).
 
 ### 📐 Regole da rispettare nelle nuove lezioni
@@ -77,7 +79,7 @@
 ### ⚠️ Questioni aperte
 - Il link "Moduli" dell'header punta a `/moduli`, che non esiste (404): da far puntare a `/manuale#moduli` o creare la pagina. Lo stesso link è in fondo alla L18 HTML.
 - `/favicon.ico` risponde 404 in tutte le pagine.
-- Nessun compito dell'Officina per L10, L11, L12 e L13 (vedi `OFFICINA.md` §7).
+- Nessun compito dell'Officina per L10, L11, L12, L13 e L14 (vedi `OFFICINA.md` §7).
 - Demo "Il Razzo" (L10): la pista larga 360px può uscire dall'anteprima sui telefoni stretti.
 - Lo sfondo di Natale non è ancora caricato in produzione: dalla pagina «🎄 sfondi del sito» o con `npm run carica-sfondo`.
 - Vulnerabilità npm residue che richiedono aggiornamenti major (Next 16, eslint-config-next 16, react-syntax-highlighter 16, puppeteer-core 25).
@@ -7834,8 +7836,8 @@ Eliminare `onclick` dalle lezioni JavaScript e usare un unico schema per collega
 | # | Lezione | Comandi/concetti nuovi | Stato |
 |---|---------|------------------------|-------|
 | L13 | Il Ciclo for | `for`, scorrere un array, accumulare (testo, somma, conteggio) | ✅ Scritta (30 novembre) |
-| L14 | Loop While | `while`, `do...while` | ⏭️ Prossima |
-| L15 | Creare Elementi DOM | `createElement`, `appendChild`, `remove` | 📋 Da fare |
+| L14 | Il Ciclo while | `while`, `do...while`, `Math.random()`, `Math.floor()` | ✅ Scritta (2 dicembre) |
+| L15 | Creare Elementi DOM | `createElement`, `appendChild`, `remove` | ⏭️ Prossima |
 | L16 | MINI-PROGETTO Todo List (Parte 1) | struttura, aggiungere e mostrare | 📋 Da fare |
 | L17 | MINI-PROGETTO Todo List (Parte 2) | completati, elimina, filtri | 📋 Da fare |
 | L18 | Oggetti - Dati Organizzati | `{}`, proprietà, metodi | 📋 Da fare |

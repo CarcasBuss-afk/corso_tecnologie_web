@@ -409,6 +409,13 @@ export const moduli: Modulo[] = [
         durata: "2 ore",
         difficolta: "media",
       },
+      {
+        id: "14",
+        titolo: "Il Ciclo while",
+        slug: "lezione-14-ciclo-while",
+        durata: "2 ore",
+        difficolta: "media",
+      },
     ],
   },
   {
